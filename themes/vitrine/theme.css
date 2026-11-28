@@ -4270,3 +4270,38 @@ body[data-tiroir]::after{ opacity:1; pointer-events:auto; }
      l'échelle (`engine/lib/seuils.mjs` : 1040 et son complément). */
   .bandeau--erreur>.erreur__f{grid-column:2;grid-row:1 / span 2;align-self:end;margin:0;width:auto}
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   🎨 REFONTE, LOT 2 (28/11/2026) — L'EN-TÊTE MOBILE TIENT SUR UNE LIGNE
+   ═══════════════════════════════════════════════════════════════════════════
+   Maquette v5, `.hdr--mob` : Menu · marque sur UNE ligne · recherche · compte.
+   Mesuré le 28/11 sur la prod à 375 px : `nav.main` passait en `width:100%`
+   + `flex-wrap:wrap` (règle MOBILE de la section 13) dans 164 px ⇒ la
+   recherche et « Sign up » montaient à y = −14 (hors de l'en-tête), le globe
+   des langues tombait sous l'en-tête, et « VEVE / PRICE » se cassait en deux.
+   ⭐ Rien n'est retiré : le globe est le SEUL sélecteur de langue de vitrine
+   (le tiroir du Menu ne porte que les liens), il garde sa place.
+   ⭐ Seuils de la liste déclarée (engine/lib/seuils.mjs) : 640 et 360. */
+@media (max-width:640px){
+  header.site .wrap.site-h__in{padding-left:10px;padding-right:10px;gap:6px;flex-wrap:nowrap;height:56px}
+  header.site .marque{flex:0 1 auto;min-width:0;gap:8px}
+  /* ⛔ `min-width:0` + ellipse : le filet de sécurité. Si une langue future
+     allonge le bouton, c'est le nom qui cède — jamais un bouton qui sort. */
+  header.site .marque__t{font-size:14px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site nav.main{width:auto;margin-left:auto;flex-wrap:nowrap;align-items:center;gap:4px;flex:0 0 auto}
+  header.site .h-outils{margin-left:0;gap:4px;flex-wrap:nowrap}
+  header.site .h-rech--b{width:36px;height:36px;min-height:36px;padding:0;justify-content:center}
+  header.site .h-cta{margin-left:0}
+  header.site .h-cta .btn--principal{height:36px;min-height:36px;padding:0 12px;font-size:13px}
+  header.site .globe>summary{height:36px;min-height:36px;padding:0 9px}
+  header.site .nav__deplie{margin-right:0}
+  header.site .nav__deplie .deplie__b{width:36px;height:36px;min-height:36px}
+}
+/* ⭐ Sous 360 px (iPhone SE 1ʳᵉ génération), le nom ne tient plus à côté des
+   trois commandes : il passe en texte masqué À L'ÉCRAN SEULEMENT. Le lien garde
+   son nom accessible (le logo « VP » est `aria-hidden`) — un `display:none`
+   aurait laissé un lien muet. Mesuré le 28/11 dans les 5 langues : de 361 à
+   640 px, nom ET commandes tiennent, y compris « Registrieren ». */
+@media (max-width:360px){
+  header.site .marque__t{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+}
