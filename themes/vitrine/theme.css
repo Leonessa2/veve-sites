@@ -4166,6 +4166,9 @@ body[data-tiroir]::after{ opacity:1; pointer-events:auto; }
 }
 
 /* ── 🌱 LA PERCHE DE FLOORA, SUR LE BANDEAU-OUTIL (LOT D) ───────────────────
+   🎨 E10 (29/11/2026) : le seuil est passé de 1 100 à 1 041 px (bloc E10 en fin
+   de feuille) ; la bulle et le cadre sont masqués sous 1 041 px, et l'image
+   n'y est toujours pas téléchargée — on ne cache aucune image chargée.
    🔴🔴 ELLE N'EXISTE QU'AU-DESSUS DE 1 100 px, ET C'EST LE `<picture>` QUI LE
    DÉCIDE, PAS CE BLOC. Le gabarit sert un `<img>` SANS `src` et un `<source
    media="(min-width:1100px)">` : sous le seuil, rien n'est téléchargé. ⛔ Ce
@@ -4344,3 +4347,13 @@ body[data-tiroir]::after{ opacity:1; pointer-events:auto; }
    sur un `<article>`, sans zones nommées — on ne touche pas à sa grille. */
 div.fiche{grid-template-areas:"viz txt"}
 @media (max-width:900px){ div.fiche{grid-template-areas:"viz" "txt"} }
+
+/* ═══ 🎨 E10 (29/11/2026) — PAS DE MASCOTTE DANS LES BANDEAUX SOUS 1 041 px ════
+   La promesse de `BandeauOutil` est « pas de mascotte sur mobile » ; seule
+   l'image tenait parole (sans source sous le seuil). La bulle, elle, restait :
+   écrasée à côté d'un cadre vide sur `/sets/` et `/analytics/` en téléphone
+   (mesuré le 29/11 : perche de 162 × 300 px à 375 px). Le seuil est 1 040 /
+   1 041 (déclaré dans `engine/lib/seuils.mjs`) : c'est là que la grille du
+   bandeau met la perche à droite, et `BandeauOutil` sert désormais l'image
+   dès 1 041 px. */
+@media (max-width:1040px){ .bandeau>.perche{display:none} }
