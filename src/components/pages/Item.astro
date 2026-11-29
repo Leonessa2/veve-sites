@@ -21,6 +21,7 @@ import { rar, forme, delta, gemsM, RAR, omiM, mcpPoints, mentionEdition, dateSeu
 import { franchit, porte, acces } from '../../../engine/lib/access.mjs';
 import { coteFermee as coteEstFermee } from '../../../engine/lib/cote.mjs';
 import BarreAcces from '../BarreAcces.astro';
+import BandeauOutil from '../BandeauOutil.astro';
 // 🔑 LOT 218 — LE PANNEAU DE DETENTION. Voir l'en-tete de Corner.astro : la
 // donnee etait deja collectee, deja lue au build, deja decoupee par piece et
 // deja servie par une route gardee. Il manquait cette ligne et son montage.
@@ -547,9 +548,28 @@ const replidropStackr = aucuneOffreStackr && item.storePrice != null && item.sto
   ? item.storePrice : null;
 const pasCollecte = t(lang, 'data.notCollected');
 const mcpJour = mcpPoints(item.rarity, item.type);
-// ⭐ 176 comme les trois autres perches : la table du livrable reserve les
-// 208 aux ETATS VIDES, qui occupent une page entiere.
-const fPerche = floora('fiche', 176);
+// 🎨 REFONTE v5, LOT 3 (29/11/2026) — LA LIGNE DU BANDEAU DE FICHE.
+// Maquette v5, page 05 : « Rare · tirage 50 · FE · saison 12 · sortie le
+// 14/08/2026 » ; page 06 (comic) : « Secret Rare · tirage 1 200 · Marvel · 1984 ».
+// ⭐ AUCUNE DONNÉE NEUVE : chaque morceau est déjà affiché en clair dans les
+// tableaux plus bas (aucun prix, `test:fuite` inchangé). Les libellés sont ceux
+// des tableaux, passés par `nu()` — une chaîne composée de plusieurs `t()`
+// marqués servirait des sentinelles au visiteur (défaut du 06/09).
+// ⛔ Un morceau absent est SAUTÉ, pas remplacé par un tiret : c'est un résumé,
+// le tableau garde la règle « tiret d'attente ».
+// ℹ️ Rareté et tirage avaient quitté le dessous du titre le 06/08 (demande de
+// Preda) ; la maquette v5 du 06/09, plus récente et qui fait loi, les remet
+// dans le bandeau sous cette forme.
+const metaLigne = [
+  item.rarity ? (RAR[item.rarity] || RAR.COMMON).l : null,
+  item.tirage ? `${nu(t(lang, 'item.supply'))} ${item.tirage.toLocaleString(nf)}` : null,
+  item.type === 'comic' ? (item.licensor || null) : (mentionEdition(item.edition_type) || null),
+  item.type === 'comic'
+    ? (item.anneeDebut != null ? String(item.anneeDebut) : null)
+    : (item.saison != null ? `${nu(t(lang, 'item.season'))} ${item.saison.toLocaleString(nf)}` : null),
+  item.type !== 'comic' && dateSeule(item.releaseDate) ? `${nu(t(lang, 'item.release'))} ${dateSeule(item.releaseDate)}` : null,
+].filter(Boolean).join(' · ') || null;
+const surtitreFiche = nu(t(lang, item.type === 'comic' ? 'item.sur.comic' : 'item.sur.collectible'));
 ---
 {/* 🔴🔴 LOT 144 — `fraicheurDonnee` EST CE QUI FAIT BASCULER LE PIED.
     `updatedAt` reste passe : il nourrit toujours `<meta name="build-time">`,
@@ -565,6 +585,18 @@ const fPerche = floora('fiche', 176);
       title={titreItem} description={descItem} crumbs={crumbs} ld={ld} updatedAt={updatedAt}
       fraicheurDonnee={{ le: item.releveLe || null }}>
   <BarreAcces lang={lang} />
+
+  {/* 🎨 REFONTE v5, LOT 3 — LE BANDEAU DE FICHE (maquette v5, page 05).
+      ⭐ C'est `BandeauOutil`, le composant des pages-outil : même `.bandeau`,
+      même perche (usage `fiche`, pose `serieux`, bulle `floora.item`). Il porte
+      le SEUL `<h1>` de la page, DÉPLACÉ depuis `.fiche__id` (jamais dupliqué),
+      même texte (`titreOeuvre`) : référencement inchangé.
+      ⭐ La perche quitte le dessous des murs (lot H) pour le bandeau, comme
+      sur la maquette ; elle n'existe toujours qu'au-delà de 1 100 px.
+      ⭐ Sous 900 px, le nom arrive maintenant AVANT le visuel : c'est ce que
+      le déplacement du 06/09 cherchait (le `<h1>` était à 1 278 px). */}
+  <BandeauOutil titre={titreOeuvre} surtitre={surtitreFiche} aide={metaLigne}
+                perche="fiche" lang={lang} />
 
   {/* ═══ LA FICHE — structure de la maquette, à la classe près ═══
       ⭐⭐ CE BLOC N'EST PAS INSPIRÉ DE LA MAQUETTE, IL EN REPREND LES CLASSES.
@@ -839,12 +871,15 @@ const fPerche = floora('fiche', 176);
           ⛔ `<>…</>` autour de chaque paire : une condition doit rendre UN nœud, et
           `<dt>` + `<dd>` en sont deux. Sans le fragment, Astro n'accepte pas
           l'expression. */}
+
+      {/* 🎨 REFONTE v5, LOT 3 (29/11/2026) — QUATRE GROUPES TITRÉS, comme la
+          maquette v5 (page 05) : Identité, Circulation, Marché, Provenance.
+          ⭐ Aucune ligne ajoutée ni retirée : les mêmes paires, regroupées. Les
+          commentaires des lots 118, 190, 212… suivent leur ligne. Le surtitre
+          passe par `nu()` : c'est un libellé court, pas un texte à surligner. */}
+      <span class="surtitre fiche-grp">{nu(t(lang, 'item.grp.identity'))}</span>
       <dl class="fiche-tbl">
         {item.rarity && <><dt>{t(lang, 'item.rarity')}</dt><dd><Fragment set:html={rar(item.rarity)} /></dd></>}
-        {item.tirage && <><dt>{t(lang, 'item.supply')}</dt><dd>{item.tirage.toLocaleString(nf)}</dd></>}
-      </dl>
-
-      <dl class="fiche-tbl">
         {/* 🔴 LOT 118 — LA MENTION, ET UN TIRET NU SINON.
             ⭐ `data-attente` A ÉTÉ RETIRÉ ICI, ET C'EST LA MOITIÉ QUI COMPTE :
             il signifie « cette donnée n'est pas encore collectée » et déclenche
@@ -857,14 +892,6 @@ const fPerche = floora('fiche', 176);
             plus bas. */}
         <><dt>{t(lang, 'item.edition')}</dt><dd>{mentionEdition(item.edition_type)
           || <span class="muted">—</span>}</dd></>
-        {/* ⭐ Le MCP vient du BARÈME publié (`vitrine.mjs`), pas d'une collecte :
-            c'est une constante, elle est donc juste sans dépendre d'un run.
-            ⚠️ La colonne `daily_mcp_points` du Sheet, elle, est connue pour être
-            fausse — on ne s'en sert pas, même le jour où elle arrivera ici. */}
-        <><dt>{t(lang, 'item.mcpDaily')}</dt><dd>{mcpJour !== undefined ? mcpJour.toFixed(2) : <span class="muted">—</span>}</dd></>
-        <><dt>{t(lang, 'item.firstEdition')}</dt><dd>{item.premiereEdition != null
-                ? item.premiereEdition.toLocaleString(nf)
-                : <span data-attente title={enAttente}>—</span>}</dd></>
         {/* ⛔ LA SAISON N'EST AFFICHÉE QUE SUR LES COLLECTIBLES, ET C'EST LA
             SEULE LIGNE DE CE BLOC QUI DISPARAÎT AU LIEU DE MONTRER UN TIRET.
             La règle de la maison — « on affiche le tiret plutôt que de masquer
@@ -879,33 +906,6 @@ const fPerche = floora('fiche', 176);
                   ? item.saison.toLocaleString(nf)
                   : <span data-attente title={enAttente}>—</span>}</dd></>
         )}
-        {/* 💵🔴🔴🔴 LOT 212 — LE PRIX DE SORTIE DIT ENFIN SON UNITÉ, ET C'EST DU $.
-            🖼️ Vu par Preda sur la capture ~390 px : « Prix de sortie 107 », sans
-            rien. C'était le SEUL montant de la fiche sans unité — le plancher
-            porte `mur__u`>gems, StackR porte `mur__u`>OMI, les frais portent %.
-            🔬 MESURÉ en production le 01/09 sur 14 fiches tirées au sort :
-            comics 6.98 / 7.98 / 6.99, collectibles 5 / 16.99 / 40 / 107 / 450.
-            🙋 ARBITRAGE PREDA (01/09) : c'est le prix payé à la boutique VeVe,
-            en DOLLARS. Il connaît le magasin, je ne l'ai pas deviné.
-            ⭐⭐⭐ ET C'EST POUR ÇA QUE LA LIGNE ÉTAIT DANGEREUSE, PAS SEULEMENT
-            INCOMPLÈTE : sans unité, elle se lisait dans l'unité de sa voisine.
-            « Prix de sortie 107 » au-dessus de « Plancher 22 gems » raconte une
-            chute de 80 % qui n'a jamais eu lieu — les deux nombres ne vivent pas
-            dans la même monnaie.
-            ⚠️ PIÈGE ÉVITÉ : mon archive locale (`catalogue.csv.gz`, arrêtée au
-            09/07) porte 699 / 798 là où la production porte 6.99 / 7.98 — la
-            colonne y était en CENTIMES et a été normalisée depuis. J'ai failli
-            déclarer une panne ×100 sur 8 245 fiches en lisant un cache périmé.
-            *Un script qui lit un cache vieillit avec son cache* : la mesure qui
-            compte est celle prise SUR LA PRODUCTION.
-            ⛔ LE `$` EST UN LITTÉRAL, PAS UN `Intl` EN `style:'currency'`. Sur
-            les cinq langues du site celui-ci rendrait « 6,98 $US » en français
-            et « 6,98 $ » ailleurs : cinq rendus pour un fait unique, et un
-            `$US` que personne n'écrit. Le symbole devant est lu partout.
-            ⛔ ET PAS DE `mur__u` ICI : cette classe habille les deux grands murs
-            de la fiche. Dans une cellule de `.fiche-tbl` le voisinage est « 2.5 % »
-            et « 1.50 » — un littéral, exactement comme le pourcentage. */}
-        <><dt>{t(lang, 'item.storePrice')}</dt><dd>{item.storePrice ? `$${money(item.storePrice)}` : <span data-attente title={enAttente}>—</span>}</dd></>
         {/* 🕐 LOT 185 — L'HEURE DE SORTIE PART, LA DATE RESTE.
             Preda, 24/08 : « supprimer l'heure de sortie, ce n'est pas une info
             utile ». La ligne servait « 06/10/2021 14:00:00 ».
@@ -919,13 +919,11 @@ const fPerche = floora('fiche', 176);
         <><dt>{t(lang, 'item.dropType')}</dt><dd>{item.methodeDrop
                 ? dropLisible(item.methodeDrop)
                 : <span data-attente title={enAttente}>—</span>}</dd></>
-        {/* ⚠️ `fraisMarche` est un NOMBRE (8.5), le `%` est posé ici : c'est le
-            gabarit qui sait qu'on est en fr-FR et doit écrire « 8,5 % » avec sa
-            virgule et son espace insécable, pas le moteur. */}
-        <><dt>{t(lang, 'item.marketFee')}</dt><dd>{item.fraisMarche != null
-                ? `${item.fraisMarche.toLocaleString(nf)}\u00a0%`
-                : <span data-attente title={enAttente}>—</span>}</dd></>
-        <><dt>{t(lang, 'item.available')}</dt><dd><span data-attente title={enAttente}>—</span></dd></>
+      </dl>
+      <span class="surtitre fiche-grp">{nu(t(lang, 'item.grp.circulation'))}</span>
+      <dl class="fiche-tbl">
+        {item.tirage && <><dt>{t(lang, 'item.supply')}</dt><dd>{item.tirage.toLocaleString(nf)}</dd></>}
+
         {/* ═══ 🔥 LOT 190 — LES ÉDITIONS BRÛLÉES ET LA CIRCULATION RÉELLE ═══
             ⭐⭐ C'EST UN CHIFFRE QUE PERSONNE N'A. `item.tirage` dit combien de
             pièces ont été FRAPPÉES ; StackR sait combien en RESTENT. L'écart
@@ -962,11 +960,58 @@ const fPerche = floora('fiche', 176);
         <><dt>{t(lang, 'item.burnt')}</dt><dd data-brulees-stackr={item.bruleesStackr != null ? String(item.bruleesStackr) : ''}>{item.bruleesStackr != null
                 ? item.bruleesStackr.toLocaleString(nf)
                 : <span data-attente title={enAttente}>—</span>}</dd></>
-      </dl>
 
+
+        <><dt>{t(lang, 'item.available')}</dt><dd><span data-attente title={enAttente}>—</span></dd></>
+      </dl>
+      <span class="surtitre fiche-grp">{nu(t(lang, 'item.grp.market'))}</span>
+      <dl class="fiche-tbl">
+        {/* ⭐ Le MCP vient du BARÈME publié (`vitrine.mjs`), pas d'une collecte :
+            c'est une constante, elle est donc juste sans dépendre d'un run.
+            ⚠️ La colonne `daily_mcp_points` du Sheet, elle, est connue pour être
+            fausse — on ne s'en sert pas, même le jour où elle arrivera ici. */}
+        <><dt>{t(lang, 'item.mcpDaily')}</dt><dd>{mcpJour !== undefined ? mcpJour.toFixed(2) : <span class="muted">—</span>}</dd></>
+        <><dt>{t(lang, 'item.firstEdition')}</dt><dd>{item.premiereEdition != null
+                ? item.premiereEdition.toLocaleString(nf)
+                : <span data-attente title={enAttente}>—</span>}</dd></>
+        {/* 💵🔴🔴🔴 LOT 212 — LE PRIX DE SORTIE DIT ENFIN SON UNITÉ, ET C'EST DU $.
+            🖼️ Vu par Preda sur la capture ~390 px : « Prix de sortie 107 », sans
+            rien. C'était le SEUL montant de la fiche sans unité — le plancher
+            porte `mur__u`>gems, StackR porte `mur__u`>OMI, les frais portent %.
+            🔬 MESURÉ en production le 01/09 sur 14 fiches tirées au sort :
+            comics 6.98 / 7.98 / 6.99, collectibles 5 / 16.99 / 40 / 107 / 450.
+            🙋 ARBITRAGE PREDA (01/09) : c'est le prix payé à la boutique VeVe,
+            en DOLLARS. Il connaît le magasin, je ne l'ai pas deviné.
+            ⭐⭐⭐ ET C'EST POUR ÇA QUE LA LIGNE ÉTAIT DANGEREUSE, PAS SEULEMENT
+            INCOMPLÈTE : sans unité, elle se lisait dans l'unité de sa voisine.
+            « Prix de sortie 107 » au-dessus de « Plancher 22 gems » raconte une
+            chute de 80 % qui n'a jamais eu lieu — les deux nombres ne vivent pas
+            dans la même monnaie.
+            ⚠️ PIÈGE ÉVITÉ : mon archive locale (`catalogue.csv.gz`, arrêtée au
+            09/07) porte 699 / 798 là où la production porte 6.99 / 7.98 — la
+            colonne y était en CENTIMES et a été normalisée depuis. J'ai failli
+            déclarer une panne ×100 sur 8 245 fiches en lisant un cache périmé.
+            *Un script qui lit un cache vieillit avec son cache* : la mesure qui
+            compte est celle prise SUR LA PRODUCTION.
+            ⛔ LE `$` EST UN LITTÉRAL, PAS UN `Intl` EN `style:'currency'`. Sur
+            les cinq langues du site celui-ci rendrait « 6,98 $US » en français
+            et « 6,98 $ » ailleurs : cinq rendus pour un fait unique, et un
+            `$US` que personne n'écrit. Le symbole devant est lu partout.
+            ⛔ ET PAS DE `mur__u` ICI : cette classe habille les deux grands murs
+            de la fiche. Dans une cellule de `.fiche-tbl` le voisinage est « 2.5 % »
+            et « 1.50 » — un littéral, exactement comme le pourcentage. */}
+        <><dt>{t(lang, 'item.storePrice')}</dt><dd>{item.storePrice ? `$${money(item.storePrice)}` : <span data-attente title={enAttente}>—</span>}</dd></>
+        {/* ⚠️ `fraisMarche` est un NOMBRE (8.5), le `%` est posé ici : c'est le
+            gabarit qui sait qu'on est en fr-FR et doit écrire « 8,5 % » avec sa
+            virgule et son espace insécable, pas le moteur. */}
+        <><dt>{t(lang, 'item.marketFee')}</dt><dd>{item.fraisMarche != null
+                ? `${item.fraisMarche.toLocaleString(nf)}\u00a0%`
+                : <span data-attente title={enAttente}>—</span>}</dd></>
+      </dl>
       {/* ③ LA PROVENANCE — deux formes, parce qu'un comic et un collectible ne
           se décrivent pas pareil. ⭐ La série reste un LIEN vers son set : c'est
           la seule ligne de ce bloc qui mène quelque part. */}
+      <span class="surtitre fiche-grp">{nu(t(lang, 'item.grp.provenance'))}</span>
       {item.type === 'comic' ? (
         <dl class="fiche-tbl">
           <><dt>{t(lang, 'item.writers')}</dt><dd><span data-attente title={pasCollecte}>—</span></dd></>
@@ -993,39 +1038,9 @@ const fPerche = floora('fiche', 176);
       )}
     </div>
 
-    {/* ═══ L'IDENTITE DE LA PIECE — SORTIE DE `.fiche__txt` LE 06/09/2026 ═══
-        🔴 MESURE SUR LA PRODUCTION, a 375 px : le `<h1>` etait a 1 278 px, soit
-        1,4 ecran de telephone sous le haut de la fiche. `.fiche` passe en UNE
-        colonne sous 900 px et ses enfants s'empilent dans l'ordre du CODE :
-        `.fiche__viz` mesure 1 131 px (visuel + identite), et le nom de la piece
-        n'arrivait qu'apres. On descendait plus d'un ecran avant de savoir ce
-        qu'on regardait.
-        ⛔ LA CORRECTION EVIDENTE EST LA MAUVAISE : un `order` aurait inverse les
-        deux blocs ENTIERS, donc les 1 101 px de description seraient passes
-        DEVANT le visuel. Il fallait sortir le seul couple nom + serie.
-        ⭐ C'est le motif du lot 132, qui a descendu le bouton favori dans
-        `.fiche__viz` pour la meme raison : sous 900 px, l'ordre du code EST
-        l'ordre a l'ecran.
-        ⚠️ UN SEUL `<h1>` : il est DEPLACE, jamais duplique. Une copie cachee
-        par media query aurait servi deux titres au moteur et casse le critere
-        1.3.1 de l'audit. */}
-    <div class="fiche__id">
-      {/* 📕 Le TITRE DE L'OEUVRE, pas celui de la collection. Voir `titreOeuvre`
-          dans le frontmatter : repli sur `item.name`, toujours. */}
-      <h1 class="mono-t">{titreOeuvre}</h1>
-      {/* ⛔ RARETÉ ET TIRAGE RETIRÉS D'ICI LE 06/08/2026 (demande de Preda).
-          Ils restent dans le tableau d'identité 90 lignes plus bas — ils y sont
-          nommés, alignés et traduits. Sous le titre ils n'étaient qu'un doublon
-          qui poussait la description vers le bas.
-          ⭐ Le lien de série RESTE : lui n'existe qu'ici, et c'est la seule
-          passerelle de la fiche vers sa collection. Retirer une ligne entière
-          parce que deux de ses trois morceaux sont en trop, c'est la panne
-          d'à côté. */}
-      <p class="respire">
-        {colSlug && <a class="tag" href={localize(lang, `/collection/${colSlug}/`)}>{item.series}</a>}
-      </p>
-    </div>
-
+    {/* 🎨 LOT 3 (29/11/2026) : `.fiche__id` (le `<h1>` et le lien de série)
+        est parti dans le bandeau de fiche, en haut de page. La série reste un
+        lien dans le fil d'Ariane et dans le groupe Provenance. */}
     <div class="fiche__txt">
 
       {/* 📝 LA DESCRIPTION. Elle est dans les onglets froids du Sheet depuis
@@ -1557,40 +1572,7 @@ const fPerche = floora('fiche', 176);
         </div>
       </div>
 
-      {/* ═══ 🎭 LOT H — LA PERCHE DE LA FICHE, SOUS LES DEUX MURS ═══════════
-          `POSE_DE.fiche = 'serieux'` et sa bulle `floora.item` existent depuis
-          le 04/09, traduites dans les cinq langues, et n'avaient jamais été
-          posées. Leur texte dit : « deux planchers, deux places de marché —
-          VeVe se paie en gems, StackR en OMI ». C'est exactement ce que les
-          deux murs qu'on vient de fermer montrent sans l'expliquer.
-          ⭐⭐ ELLE EST **SOUS** LES MURS, PAS DANS LE BANDEAU. Les trois autres
-          perches coiffent une page-outil et disent ce qu'on va y faire ; celle-ci
-          répond à une question que le lecteur se pose APRÈS avoir vu deux
-          nombres dans deux unités. Une explication placée avant la chose
-          qu'elle explique n'est pas lue.
-          ⛔ AUCUNE CLASSE NEUVE, ET AUCUN CHIFFRE : `.perche` / `.bulle` sont
-          celles de `BandeauOutil`, et la bulle ne porte JAMAIS de valeur
-          mesurée — `test:floora` §5 le verifie. Elle explique comment lire, le
-          site dit quoi lire.
-          ⚠️ Le balisage est ecrit ici plutot que dans un composant partage :
-          `BandeauOutil` est l'autre porteur, et DEUX emplois ne font pas encore
-          un motif. Au troisieme, on extrait un `Perche.astro` — pas avant, et
-          ce commentaire est la pour qu'on s'en souvienne. */}
-      {/* ⭐ L'ORDRE EST CELUI DE `BandeauOutil` : l'image, puis la bulle.
-          `.perche` est un `flex` en `align-items:flex-end` — inverser les deux
-          retournerait la pointe de la bulle (`border-radius … 2px` en bas à
-          gauche) contre le vide au lieu de la mascotte.
-          🔴 `nu(t(…))` ET PAS `t(…)` : sous `I18N_MARQUAGE=1` la chaîne porte
-          des marqueurs, et `set:html` d'une valeur marquée sert LA CLÉ au
-          visiteur en production. C'est le défaut du 06/09, déjà payé. */}
-      <div class="perche perche--fiche">
-        <span class="perche__img">
-          <img src={fPerche.src} alt={t(lang, fPerche.cle)}
-               width={fPerche.width} height={fPerche.height}
-               loading="lazy" decoding="async" />
-        </span>
-        <p class="bulle" set:html={nu(t(lang, 'floora.item'))}></p>
-      </div>
+      {/* 🎨 LOT 3 (29/11/2026) : la perche du lot H est montée dans le bandeau de fiche. */}
 
       {/* ═══ LA JAUGE ═══
           ⭐⭐ LES EXTRÊMES SONT DANS LA JAUGE, et c'est le point de la maquette

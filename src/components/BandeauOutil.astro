@@ -65,6 +65,10 @@ import { t, nu } from '../../engine/lib/i18n.mjs';
 interface Props {
   /** Le titre, DÉJÀ traduit par l'appelant. Il devient le `<h1>` de la page. */
   titre: string;
+  /** Le surtitre (« // COLLECTIBLE »), DÉJÀ traduit. Facultatif : seule la
+   *  fiche le porte (lot 3 de la refonte v5, 29/11/2026). Absent ⇒ le balisage
+   *  des six pages-outil reste identique à l'octet. */
+  surtitre?: string | null;
   /** La phrase de compte, DÉJÀ traduite. Facultative : `/market/` n'en a pas. */
   compte?: string | null;
   /** La ligne d'aide sous le filet, DÉJÀ traduite. Facultative. */
@@ -79,7 +83,7 @@ interface Props {
   lang?: string;
 }
 
-const { titre, compte = null, aide = null, perche = null, lang = 'en' } = Astro.props;
+const { titre, surtitre = null, compte = null, aide = null, perche = null, lang = 'en' } = Astro.props;
 
 // ⭐ 176 ET PAS 208 : la table du livrable donne 176 pour les cinq perches de
 // page-outil. Les 208 sont réservés aux ÉTATS VIDES, qui occupent une page
@@ -92,7 +96,8 @@ const f = perche ? floora(perche, 176) : null;
     `test:entete`) et le reste du thème s'y branchent ; le bandeau ne fait que
     redéfinir sa taille et sa casse dans son propre contexte. Changer la classe
     aurait été un renommage déguisé en relooking. */}
-<div class="bandeau">
+<div class={surtitre ? 'bandeau bandeau--sur' : 'bandeau'}>
+  {surtitre && <span class="bandeau__s">{surtitre}</span>}
   <h1 class="mono-t">{titre}</h1>
   {compte && <span class="bandeau__c">{compte}</span>}
   {aide && <div class="bandeau__a">{aide}</div>}

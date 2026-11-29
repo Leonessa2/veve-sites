@@ -761,6 +761,12 @@
   "bord.hs": "Indisponible pour l'instant",
   "item.readMore": "Lire la suite",
   "item.readLess": "Replier",
+  "item.sur.collectible": "Collectible",
+  "item.sur.comic": "Comic",
+  "item.grp.identity": "Identité",
+  "item.grp.circulation": "Circulation",
+  "item.grp.market": "Marché",
+  "item.grp.provenance": "Provenance",
   "floora.offreUnique": "Une seule offre est en vente : le plancher ne tient qu'à un vendeur.",
   "blog.feed.desc": "Notes de méthode et guides de lecture du catalogue VeVe. Aucun prix, aucune prévision.",
   "analytics.tiersLead": "Chaque sujet s'ouvre à un palier donné. Voyez ce que chacun ouvre avant de choisir."

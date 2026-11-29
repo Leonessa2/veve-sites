@@ -761,6 +761,12 @@
   "bord.hs": "No disponible ahora",
   "item.readMore": "Leer más",
   "item.readLess": "Mostrar menos",
+  "item.sur.collectible": "Coleccionable",
+  "item.sur.comic": "Cómic",
+  "item.grp.identity": "Identidad",
+  "item.grp.circulation": "Circulación",
+  "item.grp.market": "Mercado",
+  "item.grp.provenance": "Procedencia",
   "floora.offreUnique": "Solo hay una oferta a la venta: el suelo depende de un único vendedor.",
   "blog.feed.desc": "Notas de método y guías de lectura del catálogo VeVe. Sin precios ni previsiones.",
   "analytics.tiersLead": "Cada tema se abre en un nivel concreto. Vea qué abre cada uno antes de elegir."

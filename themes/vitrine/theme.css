@@ -1701,7 +1701,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
    PC que Preda a valide. */
 .fiche{display:grid;column-gap:var(--s6);row-gap:var(--s3);grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"viz id" "viz txt";align-items:start}
 .fiche__viz{grid-area:viz;position:sticky;top:88px;display:grid;gap:var(--s4)}
-.fiche__id{grid-area:id;display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .fiche__socle{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--rule);box-shadow:var(--sh-2)}
 
 /* 🔔 LOT 215-B — « SURVEILLER CE PRIX », sous le cœur de la fiche.
@@ -4305,3 +4304,43 @@ body[data-tiroir]::after{ opacity:1; pointer-events:auto; }
 @media (max-width:360px){
   header.site .marque__t{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 }
+
+/* ═══ 🎨 REFONTE v5, LOT 3 (29/11/2026) — LA FICHE ═══════════════════════
+   Maquette v5, page 05 : le bandeau de fiche (surtitre, titre, ligne de méta,
+   Floora à droite) et les quatre groupes titrés du tableau d'identité.
+   ⛔ Tout est rangé sous `.bandeau--sur` (posé par `BandeauOutil` seulement
+   quand il reçoit un surtitre, donc sur la fiche seule) et sous `.fiche-grp` :
+   les six pages-outil et la 404 ne bougent pas.
+   ⚠️ `.bandeau__s` de la 404 reste sous `.bandeau--erreur` (bloc du lot 1) ;
+   celui-ci en est la copie pour la fiche, mêmes valeurs. */
+.bandeau--sur>.bandeau__s{font-family:var(--tech);font-size:10px;letter-spacing:.19em;
+  color:var(--sect-a);text-transform:uppercase;width:100%}
+.bandeau--sur>.bandeau__s::before{content:"// "}
+.bandeau--sur>.bandeau__a{font-size:var(--t-sm);color:var(--text-2)}
+@media (min-width:821px){
+  /* Dès 821 px le bandeau est une grille à deux colonnes (bloc du bandeau-outil) :
+     le surtitre prend la 1ʳᵉ ligne, le titre la 2ᵉ, la ligne de méta la 3ᵉ,
+     Floora les trois à droite. Sans placement, le surtitre irait seul à droite. */
+  .bandeau--sur>.bandeau__s{grid-column:1;grid-row:1;align-self:start;margin:0 0 6px}
+  .bandeau--sur>h1{grid-row:2}
+  .bandeau--sur>.bandeau__a,.bandeau--sur>.bandeau__c{grid-row:3}
+  .bandeau--sur>.perche{grid-row:1 / span 3}
+}
+/* ⛔ PAS DE MASCOTTE SUR LA FICHE EN DESSOUS DE 1 040 px (seuil déclaré dans
+   `engine/lib/seuils.mjs`). Sous 1 100 px l'image n'a pas de `src` (balise
+   `source` du bandeau) : la bulle restait seule, écrasée, à côté d'un cadre
+   vide — mesuré le 29/11 à 375 px sur la branche, et déjà visible en ligne sur
+   `/sets/` et `/analytics/` (hors de ce lot). L'ancienne perche de la fiche
+   était masquée sous 900 px : même arbitrage, « pas de mascotte sur mobile ». */
+@media (max-width:1040px){ .bandeau--sur>.perche{display:none} }
+/* Les surtitres des groupes : « // IDENTITÉ », comme la maquette. */
+.fiche-grp{display:block;font-family:var(--tech);font-size:10px;letter-spacing:.19em;
+  text-transform:uppercase;color:var(--sect-a);margin:var(--s4) 0 2px}
+.fiche-grp::before{content:"// "}
+/* La grille de `.fiche` perd sa zone `id` (le `<h1>` est dans le bandeau) :
+   sans cela, la zone vide gardait une rangée haute comme le visuel au-dessus
+   de la description (mesuré le 29/11 sur la branche).
+   ⛔ `div.fiche` et pas `.fiche` : `EditorialEntry.astro` porte aussi la classe,
+   sur un `<article>`, sans zones nommées — on ne touche pas à sa grille. */
+div.fiche{grid-template-areas:"viz txt"}
+@media (max-width:900px){ div.fiche{grid-template-areas:"viz" "txt"} }

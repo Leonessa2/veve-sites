@@ -761,6 +761,12 @@
   "bord.hs": "Unavailable right now",
   "item.readMore": "Read more",
   "item.readLess": "Show less",
+  "item.sur.collectible": "Collectible",
+  "item.sur.comic": "Comic",
+  "item.grp.identity": "Identity",
+  "item.grp.circulation": "Circulation",
+  "item.grp.market": "Market",
+  "item.grp.provenance": "Provenance",
   "floora.offreUnique": "A single listing is on sale: the floor price rests on one seller.",
   "blog.feed.desc": "Method notes and reading guides for the VeVe catalogue. No prices, no forecasts.",
   "analytics.tiersLead": "Each subject opens at its own tier. See what each one unlocks before you choose."
