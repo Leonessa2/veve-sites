@@ -103,7 +103,7 @@ const f = perche ? floora(perche, 176) : null;
   {aide && <div class="bandeau__a">{aide}</div>}
   {f && (
     <div class="perche">
-      {/* ⚠️ L'IMAGE N'A PAS DE `src`, ET C'EST LE POINT. Sous 1 100 px, la
+      {/* ⚠️ L'IMAGE N'A PAS DE `src`, ET C'EST LE POINT. Sous 1 041 px, la
           balise `source` ne s'applique pas, rien n'est téléchargé, et la
           perche n'existe pas — ni en octets, ni à l'écran. C'est la seule
           forme qui tienne la promesse « pas de mascotte sur mobile ».
@@ -116,7 +116,11 @@ const f = perche ? floora(perche, 176) : null;
           citer l'erreur dans un commentaire la lui ferait compter. Payé deux
           fois le 06/09, à dix minutes d'intervalle. */}
       <picture class="perche__img">
-        <source media="(min-width: 1100px)" srcset={f.src} />
+        {/* 🎨 E10 (29/11/2026) : 1 041 px et plus 1 100. Entre 1 041 et 1 099 px
+            la grille du bandeau place déjà la perche à droite, mais l'image
+            n'avait pas de source : cadre vide et texte de remplacement. Sous
+            1 041 px, la perche entière est masquée par le thème (bloc E10). */}
+        <source media="(min-width: 1041px)" srcset={f.src} />
         <img alt={t(lang, f.cle)} width={f.width} height={f.height}
              loading="lazy" decoding="async" />
       </picture>
