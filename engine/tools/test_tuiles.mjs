@@ -816,10 +816,27 @@ console.log('\n📊 LOT 202 — l\'agencement du tableau de bord, de bout en bou
     //    d'écriture refuse un POST venu d'ailleurs.
     //    ⛔ Et c'est la raison pour laquelle `checkOrigin: false` reste interdit
     //    (derrière Cloudflare, `$scheme` ment) : ce § montre ce qu'on perdrait.
+    // 🔑 29/11/2026 — ASTRO 7.4 : LA REQUÊTE IMITE NGINX. Astro (≥ 7.3) ne prend
+    //    plus l'adresse brute `127.0.0.1` comme origine de référence : elle
+    //    n'est pas dans `security.allowedDomains` (astro.config.mjs). Un POST
+    //    « même origine » envoyé à `http://127.0.0.1` rendait donc 403, alors
+    //    qu'en production — nginx transmet `Host` et `X-Forwarded-Proto: https`
+    //    — le même POST passe (mesuré le 29/11 sur un serveur local : 303 ;
+    //    origine étrangère : 403). On envoie donc ce que nginx envoie.
+    //    `X-Forwarded-Host` et pas `Host` : `fetch` (undici) jette l'en-tête
+    //    `Host`. ⛔ Le contrôle d'origine n'est PAS affaibli : le cas
+    //    « autre site » ci-dessous passe par les mêmes en-têtes et doit
+    //    toujours rendre 403.
+    const ORIGINE_SITE = new URL(process.env.SITE_URL || 'https://veveprice.com').origin;
+    const COMME_NGINX = {
+      'x-forwarded-host': new URL(ORIGINE_SITE).host,
+      'x-forwarded-proto': new URL(ORIGINE_SITE).protocol.replace(':', ''),
+    };
     const horsSite = await fetch(`http://127.0.0.1:${PORT}/api/reglages`, {
       method: 'POST', redirect: 'manual',
       headers: {
         cookie: `vp_session=${SID}`,
+        ...COMME_NGINX,
         origin: 'https://exemple-mechant.test',
         'content-type': 'application/x-www-form-urlencoded',
       },
@@ -834,7 +851,8 @@ console.log('\n📊 LOT 202 — l\'agencement du tableau de bord, de bout en bou
       method: 'POST', redirect: 'manual',
       headers: {
         cookie: `vp_session=${SID}`,
-        origin: `http://127.0.0.1:${PORT}`,
+        ...COMME_NGINX,
+        origin: ORIGINE_SITE,
         'content-type': 'application/x-www-form-urlencoded',
       },
       body: corps.toString(),
