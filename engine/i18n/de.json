@@ -761,6 +761,12 @@
   "bord.hs": "Derzeit nicht verfügbar",
   "item.readMore": "Weiterlesen",
   "item.readLess": "Weniger anzeigen",
+  "item.sur.collectible": "Sammlerstück",
+  "item.sur.comic": "Comic",
+  "item.grp.identity": "Identität",
+  "item.grp.circulation": "Umlauf",
+  "item.grp.market": "Markt",
+  "item.grp.provenance": "Herkunft",
   "floora.offreUnique": "Es steht nur ein Angebot zum Verkauf: der Bodenpreis hängt an einem einzigen Verkäufer.",
   "blog.feed.desc": "Methodennotizen und Lesehilfen zum VeVe-Katalog. Keine Preise, keine Prognosen.",
   "analytics.tiersLead": "Jedes Thema öffnet sich auf einer bestimmten Stufe. Sehen Sie, was jede Stufe freischaltet."

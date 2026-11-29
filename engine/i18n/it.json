@@ -761,6 +761,12 @@
   "bord.hs": "Non disponibile ora",
   "item.readMore": "Continua a leggere",
   "item.readLess": "Mostra meno",
+  "item.sur.collectible": "Collezionabile",
+  "item.sur.comic": "Fumetto",
+  "item.grp.identity": "Identità",
+  "item.grp.circulation": "Circolazione",
+  "item.grp.market": "Mercato",
+  "item.grp.provenance": "Provenienza",
   "floora.offreUnique": "C'è una sola offerta in vendita: il minimo dipende da un solo venditore.",
   "blog.feed.desc": "Note di metodo e guide alla lettura del catalogo VeVe. Nessun prezzo, nessuna previsione.",
   "analytics.tiersLead": "Ogni argomento si apre a un livello preciso. Guarda cosa apre ciascuno prima di scegliere."
