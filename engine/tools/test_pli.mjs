@@ -112,10 +112,40 @@ for (const cle of THEMES) {
   const bureau = tousBlocs.filter((b) => /grid-template-areas/.test(b));
   dire(bureau.length > 0, `${cle} — \`.fiche\` déclare ses zones nommées`);
 
-  const zBureau = bureau.length ? zonesDe(bureau[0]) : null;
-  dire(!!zBureau && zBureau.some((r) => /\bviz\b/.test(r) && /\bid\b/.test(r)),
-    `${cle} — sur grand écran, \`viz\` et \`id\` partagent la première rangée`
-    + (zBureau ? `   — ${JSON.stringify(zBureau)}` : ''));
+  // 🎨 LOT 3 DE LA REFONTE v5 (29/11/2026) — LE NOM EST MONTÉ DANS LE BANDEAU.
+  // Le `<h1>` a quitté la zone `id` de la grille pour le bandeau de fiche
+  // (`BandeauOutil`), rendu AVANT `.fiche` dans `Item.astro`. La promesse du
+  // banc (« le nom passe devant le visuel ») est tenue par l'ordre du code,
+  // à TOUTES les largeurs, et non plus par les zones. Deux structures valent :
+  //   (a) l'ancienne : zone `id` au-dessus de `viz` sous 900 px ;
+  //   (b) la nouvelle : plus de zone `id` nulle part, ET le gabarit rend le
+  //       bandeau (qui porte le `<h1>`) avant `.fiche`, sans `.fiche__id`.
+  // ⛔ (b) ne se contente pas de l'absence de `id` : sans la preuve dans le
+  //    gabarit, une grille « viz txt » laisserait le nom sous le visuel.
+  // ⭐ On lit la DERNIÈRE déclaration qui gagne (la cascade décide).
+  // La déclaration de BUREAU qui gagne : la dernière HORS `@media` (un bloc
+  // `@media (max-width…)` plus bas ne vaut que pour le mobile).
+  const horsMedia = css.replace(/@media[^{]*\{([\s\S]*?\})\s*\}/g, ' ');
+  const bureauGagnant = [...horsMedia.matchAll(/\.fiche\s*\{([^}]*)\}/g)].map((x) => x[1])
+    .filter((b) => /grid-template-areas/.test(b));
+  const zBureau = bureauGagnant.length ? zonesDe(bureauGagnant[bureauGagnant.length - 1]) : null;
+  // Plus personne ne réclame la zone `id` : c'est la structure (b).
+  const sansId = !/grid-area\s*:\s*id\b/.test(css);
+  const item = nuAstro(readFileSync(join(R, 'src', 'components', 'pages', 'Item.astro'), 'utf8'));
+  const iBandeau = item.indexOf('<BandeauOutil');
+  const iFiche = item.indexOf('<div class="fiche">');
+  const bandeauAvant = iBandeau >= 0 && iFiche >= 0 && iBandeau < iFiche && !/class="fiche__id"/.test(item);
+  if (sansId) {
+    dire(bandeauAvant,
+      `${cle} — sans zone \`id\`, le bandeau (et son \`<h1>\`) est rendu AVANT \`.fiche\`, sans \`.fiche__id\``
+      + (bandeauAvant ? '' : '\n     ⛔ LE NOM DE LA PIÈCE N\'EST PLUS NULLE PART AU-DESSUS DU VISUEL.'));
+    dire(!!zBureau && zBureau.length === 1 && /\bviz\b/.test(zBureau[0]) && /\btxt\b/.test(zBureau[0]),
+      `${cle} — sur grand écran, \`viz\` et \`txt\` partagent la rangée   — ${JSON.stringify(zBureau)}`);
+  } else {
+    dire(!!zBureau && zBureau.some((r) => /\bviz\b/.test(r) && /\bid\b/.test(r)),
+      `${cle} — sur grand écran, \`viz\` et \`id\` partagent la première rangée`
+      + (zBureau ? `   — ${JSON.stringify(zBureau)}` : ''));
+  }
 
   dire(mobiles.length > 0, `${cle} — \`.fiche\` est redéclarée sous 900 px`);
 
@@ -125,6 +155,11 @@ for (const cle of THEMES) {
 
   if (!zMobile) {
     dire(false, `${cle} — 🔴 sous 900 px, \`.fiche\` ne nomme aucune zone : l'ordre redevient celui du CODE, donc le visuel avant le nom`);
+  } else if (sansId) {
+    const iViz = zMobile.findIndex((r) => /\bviz\b/.test(r));
+    const iTxt = zMobile.findIndex((r) => /\btxt\b/.test(r));
+    dire(!zMobile.some((r) => /\bid\b/.test(r)) && iViz >= 0 && iTxt > iViz,
+      `${cle} — sous 900 px, \`viz\` puis \`txt\`, le nom étant dans le bandeau au-dessus   — ${JSON.stringify(zMobile)}`);
   } else {
     const iId = zMobile.findIndex((r) => /\bid\b/.test(r));
     const iViz = zMobile.findIndex((r) => /\bviz\b/.test(r));
@@ -136,7 +171,7 @@ for (const cle of THEMES) {
 
   // ⭐ Une zone nommée que personne ne réclame est ignorée EN SILENCE, et la
   // grille retombe sur l'ordre du code — c'est-à-dire sur le défaut.
-  for (const z of ['viz', 'id', 'txt']) {
+  for (const z of (sansId ? ['viz', 'txt'] : ['viz', 'id', 'txt'])) {
     dire(new RegExp(`grid-area\\s*:\\s*${z}\\b`).test(css),
       `${cle} — la zone \`${z}\` est réclamée par un \`grid-area\``);
   }
