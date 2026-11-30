@@ -384,6 +384,8 @@
   "movers.outliersHint": "Prezzi minimi molto alti sostenuti da quasi nessuna offerta e non confermati dallo storico del pezzo: quasi sempre annunci scherzosi.",
   "movers.down": "Ribassi",
   "movers.empty": "Nessun pezzo corrisponde a questi filtri.",
+  "movers.retirer": "Rimuovi",
+  "movers.toutEffacer": "Cancella tutto",
   "movers.filters": "Filtri",
   "movers.floor": "Minimo",
   "movers.floorMax": "Minimo max",

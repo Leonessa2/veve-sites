@@ -582,3 +582,67 @@ export function selectionMarche(population, p) {
     reste: Math.max(0, triees.length - p.n),
   };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔴 LOT 5 (refonte v5, 30/11/2026) — LES SORTIES CHIFFRÉES DU FILTRE VIDE
+// ═══════════════════════════════════════════════════════════════════════════
+// La maquette v5 (page 14, « Filtre vide ») ne laisse pas le lecteur devant
+// « rien ne correspond » : elle lui donne des SORTIES, chacune avec ce qu'elle
+// rendrait — « Retirer « 2026 » → 11 » — et « Tout effacer ».
+// ⭐ Calculé au SERVEUR, comme tout le filtrage de `/market/` : on retire UN
+//   groupe de filtres à la fois, on rejoue `selectionMarche`, on compte. Le
+//   nombre affiché est donc celui que la page suivante montrera, pas une
+//   estimation. Coût : une sélection par groupe actif (11 au plus), seulement
+//   quand la sélection est vide.
+// ⛔ `f-abr` n'est pas une sortie : il AJOUTE des pièces, il n'en retire pas.
+// ⛔ Les réglages de présentation (`f-vue`, `f-cx`, `f-col`, `f-tri`,
+//   `f-place`) ne sont pas des filtres : « Tout effacer » les garde.
+export const GROUPES_FILTRE = [
+  { g: 'q',    params: ['f-q'] },
+  { g: 'type', params: ['f-c'] },
+  { g: 'rar',  params: ['f-rar'] },
+  { g: 'mar',  params: ['f-mar'] },
+  { g: 'lic',  params: ['f-lic'] },
+  { g: 'var',  params: ['f-var'] },
+  { g: 'prix', params: ['f-pmin', 'f-pmax', 'f-mcp'] },
+  { g: 'place', params: ['f-ec', 'f-spmin', 'f-spmax'] },
+  { g: 'mint', params: ['f-smin', 'f-smax', 'f-lmin'] },
+  { g: 'date', params: ['f-d1', 'f-d2'] },
+];
+const PRESENTATION = ['f-vue', 'f-cx', 'f-col', 'f-tri', 'f-place', 'f-abr'];
+
+/**
+ * @param {object[]} population  le même corpus que `selectionMarche`
+ * @param {URLSearchParams} sp   les paramètres de la page
+ * @param {string} chemin        `/market/` (ou sa version localisée)
+ * @returns {{ sorties: {g:string, valeur:string, n:number, url:string}[], toutEffacer: string|null }}
+ */
+export function sortiesFiltreVide(population, sp, chemin) {
+  const url = (s) => {
+    const q = s.toString();
+    return `${chemin}${q ? `?${q}` : ''}#resultats`;
+  };
+  const sorties = [];
+  let actifs = 0;
+  for (const { g, params } of GROUPES_FILTRE) {
+    if (!params.some((k) => sp.getAll(k).some((v) => String(v).trim() !== ''))) continue;
+    actifs++;
+    const s2 = new URLSearchParams(sp);
+    for (const k of params) s2.delete(k);
+    s2.delete('f-n');
+    const n = selectionMarche(population, lireParams(s2)).retenues;
+    if (n <= 0) continue;
+    const valeur = g === 'q' ? String(sp.get('f-q') || '').trim()
+      : g === 'var' ? String(sp.get('f-var') || '')
+      : '';
+    sorties.push({ g, valeur, n, url: url(s2) });
+  }
+  sorties.sort((a, b) => b.n - a.n);
+  let toutEffacer = null;
+  if (actifs > 0) {
+    const s3 = new URLSearchParams();
+    for (const k of PRESENTATION) for (const v of sp.getAll(k)) s3.append(k, v);
+    toutEffacer = url(s3);
+  }
+  return { sorties: sorties.slice(0, 3), toutEffacer };
+}

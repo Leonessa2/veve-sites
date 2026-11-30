@@ -38,7 +38,7 @@ import { sourcesImage, ONERROR_REPLI } from '../../../engine/lib/image_cdn.mjs';
 // s'éprouverait qu'en servant la page — c'est-à-dire jamais, puisque
 // `test:pages` reçoit un 302 sur `/market/` et n'atteint pas le rendu.
 import { lireParams, selectionMarche, facettes, parMcp, parMcpOmi, filtreActif,
-         PAR_PAGE, RENDU_MAX, TRIS as TRIS_CLES } from '../../../engine/lib/marche_selection.mjs';
+         PAR_PAGE, RENDU_MAX, TRIS as TRIS_CLES, sortiesFiltreVide } from '../../../engine/lib/marche_selection.mjs';
 // 🆕 LOT D — la forme de la barre (rail en PC, feuille en mobile). ⭐ Ce n'est
 // PAS le pilote de cette page : le script en ligne plus bas garde le filtrage,
 // les colonnes et les tuiles. `rail.js` ne touche qu'à la forme, et il est le
@@ -266,6 +266,20 @@ const nbComic = F.nbComic;
 
 const SEL = selectionMarche(toutes, P);
 const lignes = SEL.lignes;
+// 🔴 LOT 5 (refonte v5) — les sorties chiffrées du filtre vide : calculées
+//   seulement quand la sélection est vide (une sélection par groupe actif).
+const SORTIES = lignes.length === 0
+  ? sortiesFiltreVide(toutes, Astro.url.searchParams, localize(lang, '/market/'))
+  : { sorties: [], toutEffacer: null };
+const LIBELLE_GROUPE = {
+  type: 'movers.g.type', rar: 'item.rarity', mar: 'movers.g.marque', lic: 'movers.g.licence',
+  prix: 'movers.g.price', place: 'movers.g.place', mint: 'movers.g.mint', date: 'movers.g.date',
+};
+// Guillemets de la langue : « … » en français, „…“ en allemand, “…” ailleurs.
+const GUILLEMETS = lang === 'fr' ? ['« ', ' »'] : lang === 'de' ? ['„', '“'] : ['“', '”'];
+const libelleSortie = (o) => o.g === 'q' ? o.valeur
+  : o.g === 'var' ? t(lang, o.valeur === 'down' ? 'movers.down' : 'movers.up')
+  : t(lang, LIBELLE_GROUPE[o.g]);
 const aFiltre = filtreActif(P);
 // ⭐ La valeur du « voir plus » : la tranche suivante, bornée par `RENDU_MAX`.
 // ⛔ Elle se calcule ICI, pas dans le pilote : le bouton doit fonctionner même
@@ -1747,7 +1761,18 @@ const ILE_TUILES = JSON.stringify({
         résultat quand il n'y en a pas. */}
     {lignes.length === 0 && (
       <EtatVide usage="filtre-vide" cleTitre="floora.vide.filtre.t"
-                cleDesc="floora.vide.filtre.d" lang={lang} id="resultats" />
+                cleDesc="floora.vide.filtre.d" lang={lang} id="resultats">
+        {/* 🔴 LOT 5 (v5, page 14) — des SORTIES, chacune avec ce qu'elle
+            rendrait (« Retirer « … » → 11 »), puis « Tout effacer ». */}
+        {SORTIES.toutEffacer && (
+          <p class="etat__l">
+            {SORTIES.sorties.map((o, k) => (
+              <a class:list={['btn', 'btn--sm', k === 0 ? 'btn--principal' : 'btn--fantome']} href={o.url}>{t(lang, 'movers.retirer')} {GUILLEMETS[0]}{libelleSortie(o)}{GUILLEMETS[1]} → {o.n.toLocaleString(nf)}</a>
+            ))}
+            <a class="btn btn--sm btn--fantome" href={SORTIES.toutEffacer}>{t(lang, 'movers.toutEffacer')}</a>
+          </p>
+        )}
+      </EtatVide>
     )}
   </div>
 
@@ -1825,6 +1850,9 @@ const ILE_TUILES = JSON.stringify({
   {/* ⭐ LE SERVEUR SAIT S'IL N'A RIEN RETENU — le pilote n'a plus à le déduire
       d'un comptage de nœuds visibles. `hidden` reste dans le balisage : c'est
       l'attribut, et non une classe, que le thème respecte partout ailleurs. */}
+  {/* 🔴 LOT 5 — cette phrase reste le repli de la vue TUILES (l'état vide de
+      Floora vit dans l'hôte du tableau, caché en tuiles). En vue tableau, le
+      thème la masque quand l'état vide est rendu (`theme.css`, lot 5). */}
   <p class="respire" id="vide" hidden={SEL.retenues !== 0}>{t(lang, 'movers.empty')}</p>
   </div>
   </div>

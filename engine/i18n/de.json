@@ -384,6 +384,8 @@
   "movers.outliersHint": "Sehr hohe Böden, die kaum ein Angebot trägt und die die eigene Historie des Stücks nicht bestätigt — meist Spaßangebote.",
   "movers.down": "Rückgänge",
   "movers.empty": "Kein Objekt entspricht diesen Filtern.",
+  "movers.retirer": "Entfernen",
+  "movers.toutEffacer": "Alle entfernen",
   "movers.filters": "Filter",
   "movers.floor": "Bodenpreis",
   "movers.floorMax": "Bodenpreis max",

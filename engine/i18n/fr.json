@@ -384,6 +384,8 @@
   "movers.outliersHint": "Des planchers très élevés que presque aucune offre ne soutient, et que l'historique de la pièce ne confirme pas — le plus souvent des annonces fantaisistes.",
   "movers.down": "Baisses",
   "movers.empty": "Aucune pièce ne correspond à ces filtres.",
+  "movers.retirer": "Retirer",
+  "movers.toutEffacer": "Tout effacer",
   "movers.filters": "Filtres",
   "movers.floor": "Plancher",
   "movers.floorMax": "Plancher max",
