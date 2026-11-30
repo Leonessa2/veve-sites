@@ -4357,3 +4357,44 @@ div.fiche{grid-template-areas:"viz txt"}
    bandeau met la perche à droite, et `BandeauOutil` sert désormais l'image
    dès 1 041 px. */
 @media (max-width:1040px){ .bandeau>.perche{display:none} }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   LOT 7 (refonte v5, 30/11/2026) — LES PETITS DÉTAILS DE L'ACCUEIL
+   ───────────────────────────────────────────────────────────────────────────
+   Décision de Preda (30/11) : on GARDE le haut actuel de l'accueil et on
+   n'applique que les petits détails de la v5. Les grands titres restent
+   comme ils sont (29/11).
+   1. Le panneau os s'élargit pour que le plus long mot du titre tienne.
+      Mesuré le 30/11 sur le site servi : à 104 px, « COLLECTION » dépassait
+      le panneau de 600 px de 194 px (dès 1 024 px de large). ⛔ On ne
+      réduit pas le titre : on donne au panneau la largeur du mot
+      (≈ 6,9 fois la taille du titre, mesuré, + les deux marges). La pièce
+      se réduit d'autant pour ne pas passer dessous. */
+@media (min-width:821px){
+  .hero{--hero-os-w:max(600px, calc(clamp(42px,8vw,104px) * 6.9 + 2 * var(--s7)))}
+  .hero__os{max-width:none;width:var(--hero-os-w)}
+  /* ⭐ La pièce ne passe pas sous le panneau élargi : elle garde ses 38 %
+     quand il y a la place, et se réduit sinon (entre 821 et ~1 400 px). */
+  .hero__piece{width:min(38%, calc(98% - var(--hero-os-w) - 16px))}
+}
+/* 2. Sous 900 px, les cases de « Ce que fait ce site » prennent toute la
+      largeur et suivent leur contenu. Leurs empans sont EN LIGNE (span 7 sur
+      une grille de 2 ou 6 colonnes créait des colonnes fantômes : la case 001
+      était écrasée sur téléphone, son texte coupé). Même remède que le blog
+      (lot 206) : un style en ligne ne se plie qu'à `!important`. */
+@media (max-width:900px){
+  .boites:not(.boites--blog){grid-auto-rows:minmax(112px,auto)}
+  .boites:not(.boites--blog)>.boite{grid-column:1/-1!important;grid-row:auto!important;min-height:132px}
+}
+/* Sur téléphone, le texte s'arrête avant le visuel de la case (mesuré à 375 px). */
+@media (max-width:560px){ .boites:not(.boites--blog) .boite__bas{max-width:52%} }
+/* 3. La rangée de sets de l'accueil défile au lieu de passer à la ligne
+      (v5, page 01). Les cartes de set font 216 px (`.col-carte`). */
+.grille--rang{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:216px;
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:start;
+  padding:6px 2px var(--s3);margin:-6px -2px 0}
+.grille--rang>*{scroll-snap-align:start}
+/* 4. Floora « chrono » posée sur la porte des hausses, seule pose de l'accueil. */
+.porte-floora{position:relative}
+.porte-floora__f{position:absolute;right:var(--s4);bottom:0;z-index:3;pointer-events:none;width:auto;height:88px}
+@media (max-width:560px){ .porte-floora__f{height:60px;right:var(--s3)} }
