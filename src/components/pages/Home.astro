@@ -31,6 +31,7 @@ import AVenir from '../AVenir.astro';   // ⏳ LOT 113 — les drops annoncés (
 // ordre de lecture ; `dureeLecture` donne les minutes, dites ou calculees.
 import { serie, dureeLecture, SEUIL_PAGE_TAG } from '../../../engine/lib/blog.mjs';
 import { choisirDuJour } from '../../../engine/lib/jour_du_build.mjs';
+import { floora } from '../../../engine/lib/floora.mjs';   // 🔴 LOT 7 (refonte v5) — Floora « chrono » sur la porte des hausses
 
 const { lang } = Astro.props;
 const m = manifest();
@@ -137,6 +138,11 @@ const piece = choisirDuJour(
   [...ds.items].filter((i) => i.image).sort(parScore).slice(0, VIVIER_HERO),
 );
 const coteFermee = coteEstFermee();
+// 🔴 LOT 7 (refonte v5, 30/11/2026) — FLOORA SUR LA PORTE DES HAUSSES SEULEMENT.
+// La v5 (page 01) : « Floora chrono reste sur la porte des hausses : c'est la
+// seule pose assignée à l'accueil. La porte des baisses n'a pas de mascotte. »
+// ⭐ La pose vient de `POSE_DE` (usage `accueil-hausses`), jamais d'ici.
+const flooraHausses = floora('accueil-hausses', 176);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🔴 LES VISUELS DES QUATRE BOÎTES — le défaut signalé par Preda le 03/08.
@@ -522,7 +528,12 @@ const horo = maj ? `${String(maj.getUTCDate()).padStart(2,'0')}.${String(maj.get
       <section>
         <div class="sect-t sect-t--gd" style="margin-top:0"><h2 class="mono-t">{t(lang, 'home.up')}</h2></div>
         {coteFermee
-          ? <Gate lang={lang} gate="movers" />
+          ? <div class="porte-floora">
+              <Gate lang={lang} gate="movers" />
+              {/* ⭐ Décor : `alt` traduit (« Floora »), chargé au défilement. */}
+              <img class="porte-floora__f" src={flooraHausses.src} alt={t(lang, flooraHausses.cle)}
+                   width={flooraHausses.width} height={flooraHausses.height} loading="lazy" decoding="async" />
+            </div>
           : <div class="grille">{up.map((i, k) => <Carte item={i} lang={lang} href={localize(lang, i.path)} nf={nf} i={k} />)}</div>}
       </section>
       <section>
@@ -542,7 +553,12 @@ const horo = maj ? `${String(maj.getUTCDate()).padStart(2,'0')}.${String(maj.get
         ⭐ Ce n'est pas un réglage de taille, c'est une classe oubliée : le
         thème n'a qu'un seul titre de section, et il faut le demander. */}
     <div class="sect-t sect-t--gd"><h2 class="mono-t">{t(lang, 'home.collections')}</h2><a href={localize(lang, '/collections/')}>{t(lang, 'home.allSeries')} →</a></div>
-    <div class="grille grille--series">
+    {/* 🔴 LOT 7 (refonte v5, 30/11/2026) — LA RANGÉE DE SETS DÉFILE au lieu
+        de passer à la ligne (v5, page 01 : « la rangée de sets était rognée au
+        lieu de défiler »). `grille--rang` est propre à l'accueil : /collections/
+        garde sa grille. `tabindex` : une zone qui défile doit se joindre au
+        clavier. */}
+    <div class="grille grille--series grille--rang" tabindex="0" role="region" aria-label={t(lang, 'home.collections')}>
       {/* 🔴🔴🔴 LOT 139 — CETTE PAGE ÉCRIVAIT SA PROPRE CARTE DE SET, ET C'EST
           LA **CINQUIÈME** OCCURRENCE DE LA MÊME FAUTE (lots 127, 131, 132, et
           `Rayon.astro` dans ce lot-ci). ⭐⭐⭐ ET PERSONNE NE L'AVAIT VUE : le

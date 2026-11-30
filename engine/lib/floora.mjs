@@ -53,6 +53,8 @@ export const POSE_DE = {
   //   dessine à cet endroit exact. L'ajout passe par ici pour que la revue le
   //   voie — c'est la règle de cette table fermée.
   'offre-unique': 'pancarte-alerte',
+  // 🔴 LOT 7 (refonte v5, 30/11/2026) — la seule pose de l'accueil, sur la porte des hausses.
+  'accueil-hausses': 'chrono',
 };
 
 /** usage ⟶ clé de la bulle. ⛔ FERMÉE elle aussi, et pour la même raison que
