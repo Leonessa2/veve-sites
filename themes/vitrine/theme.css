@@ -4398,3 +4398,12 @@ div.fiche{grid-template-areas:"viz txt"}
 .porte-floora{position:relative}
 .porte-floora__f{position:absolute;right:var(--s4);bottom:0;z-index:3;pointer-events:none;width:auto;height:88px}
 @media (max-width:560px){ .porte-floora__f{height:60px;right:var(--s3)} }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   LOT 5 (refonte v5, 30/11/2026) — LE FILTRE VIDE DU MARKET NE SE RÉPÈTE PLUS
+   ───────────────────────────────────────────────────────────────────────────
+   En vue tableau, l'état vide de Floora (avec ses sorties chiffrées) est rendu
+   dans `#vue-tbl` : la phrase `#vide` juste dessous redisait la même chose.
+   ⭐ On ne touche pas à `[hidden]` : la règle ne vise que le cas où l'hôte du
+   tableau est visible ET porte l'état vide. En vue tuiles, la phrase reste. */
+#vue-tbl:not([hidden]):has(> .etat) ~ #vide{ display:none; }

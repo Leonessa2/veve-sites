@@ -1418,6 +1418,31 @@ console.log('\n10. le plancher écarté (lot 193) ?');
     gardes.length === 0, gardes.length ? `🔴 sans garde-fou : ${gardes.join(' ')}` : 's6 / 40px');
 }
 
+// ── LOT 5 (refonte v5) — LES SORTIES CHIFFRÉES DU FILTRE VIDE ──────────────
+// Corpus synthétique : les nombres attendus se calculent à la main.
+{
+  const S5 = await import('../lib/marche_selection.mjs');
+  const pop5 = [
+    { type: 'comic', name: 'Alpha', rarity: 'RARE', floor: 5 },
+    { type: 'comic', name: 'Beta', rarity: 'COMMON', floor: 7 },
+    { type: 'collectible', name: 'Gamma', rarity: 'COMMON', floor: 50 },
+  ];
+  const sp = new URLSearchParams('f-q=zzz&f-c=comic&f-vue=tui&f-n=40&f-col=rar');
+  const vide = S5.selectionMarche(pop5, S5.lireParams(sp)).retenues;
+  const r5 = S5.sortiesFiltreVide(pop5, sp, '/market/');
+  const q = r5.sorties.find((o) => o.g === 'q');
+  verifie('filtre vide : la sélection de départ est bien vide', vide === 0, `${vide} retenue(s)`);
+  verifie('filtre vide : retirer la recherche rend le compte exact (2 comics)',
+    !!q && q.n === 2 && q.valeur === 'zzz', JSON.stringify(r5.sorties));
+  verifie('filtre vide : une sortie qui ne rend rien n\'est pas proposée',
+    !r5.sorties.some((o) => o.g === 'type'), 'retirer « type » seul rend encore 0');
+  verifie('filtre vide : « Tout effacer » garde la présentation, perd les filtres et la tranche',
+    r5.toutEffacer === '/market/?f-vue=tui&f-col=rar#resultats', r5.toutEffacer);
+  const r0 = S5.sortiesFiltreVide(pop5, new URLSearchParams('f-vue=tui'), '/market/');
+  verifie('sans filtre, aucune sortie et pas de « Tout effacer »',
+    r0.sorties.length === 0 && r0.toutEffacer === null, JSON.stringify(r0));
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 console.log(
   ko === 0 && indecidable === 0 ? '\n✅ marché : tout est conforme'

@@ -384,6 +384,8 @@
   "movers.outliersHint": "Very high floors held up by almost no listings, and not backed by the item's own history — usually joke listings.",
   "movers.down": "Drops",
   "movers.empty": "No piece matches these filters.",
+  "movers.retirer": "Remove",
+  "movers.toutEffacer": "Clear all",
   "movers.filters": "Filters",
   "movers.floor": "Floor",
   "movers.floorMax": "Floor max",
