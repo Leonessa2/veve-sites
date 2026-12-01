@@ -24,11 +24,34 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = process.env.PROJECT_ROOT || process.cwd();
 let echecs = 0;
+// 🔴 01/12/2026 — LES ÉCARTS SONT REDITS À LA FIN. Le déploiement de `e07a355`
+//   est tombé sur « ❌ 3 écart(s) » : le journal de Coolify, tronqué, ne
+//   montrait pas lesquels (même défaut que `test:tuiles` le 30/11).
+const ecarts = [];
 const dire = (ok, quoi, detail = '') => {
   console.log(`${ok ? '  ✅' : '  ❌'} ${quoi}${detail ? ` — ${detail}` : ''}`);
-  if (!ok) echecs++;
+  if (!ok) { echecs++; ecarts.push(`${quoi}${detail ? ` — ${detail}` : ''}`); }
 };
+const resumeEcarts = () => ecarts.map((e) => `   ❌ ${e}`).join('\n');
 const dormir = (ms) => new Promise((r) => { setTimeout(r, ms); });
+// 🔴 01/12/2026 — ON ATTEND UN ÉTAT, PAS UNE DURÉE. Ce banc tourne AUSSI dans
+//   le Dockerfile, sur le VPS, pendant que la construction le charge : un
+//   « dormir(300) puis regarder » tombait au hasard (3 écarts le 01/12 à
+//   11 h 16, 6/6 verts ailleurs, vert au redéploiement de 12 h 01). On
+//   interroge jusqu'à ce que la condition soit vraie, 5 s au plus — une sonde
+//   qui ne répond jamais reste un écart, une machine lente n'en est plus un.
+// ⛔ Les contrôles NÉGATIFS (« aucun appel n'est parti ») gardent leur courte
+//   attente : une machine lente ne peut que les rendre plus indulgents, jamais
+//   les faire rougir à tort.
+const attendre = async (cond, maxMs = 5000, pas = 20) => {
+  const fin = Date.now() + maxMs;
+  while (Date.now() < fin) { if (cond()) return true; await dormir(pas); }
+  return cond();
+};
+// ⭐ Seuil du contrôle « elle ne fait jamais attendre » : le noeud muet du banc
+//   met 3 000 ms. 500 ms prouve encore qu'on ne l'attend PAS, sans rougir sur
+//   une boucle d'événements ralentie par une construction voisine (était 50).
+const SEUIL_IMMEDIAT_MS = 500;
 
 console.log('\n💳 LA SONDE DE CAISSE — le conteneur peut-il lire Base ?\n');
 
@@ -129,7 +152,7 @@ const neuf = (adresse) => {
   scenario = 'ok';
   const premier = etatDeLaCaisse();
   dire(premier.joignable === null, '③ le PREMIER appel rend null (elle n\'a pas fini de regarder)');
-  await dormir(300);
+  await attendre(() => etatDeLaCaisse().joignable !== null);
   const e = etatDeLaCaisse();
   dire(e.configuree === true && e.adresse === true, '③ la caisse est configurée et bien formée');
   dire(e.joignable === true, '③ ...le noeud est joignable');
@@ -151,12 +174,12 @@ const neuf = (adresse) => {
   const t0 = Date.now();
   etatDeLaCaisse();
   const t1 = Date.now();
-  dire(t1 - t0 < 50, '④ l\'appel rend la main immédiatement, même sur un noeud muet',
-    `${t1 - t0} ms (le noeud, lui, met 3 000 ms)`);
+  dire(t1 - t0 < SEUIL_IMMEDIAT_MS, '④ l\'appel rend la main immédiatement, même sur un noeud muet',
+    `${t1 - t0} ms (seuil ${SEUIL_IMMEDIAT_MS} ; le noeud, lui, met 3 000 ms)`);
   // ⭐ Et le deuxième appel non plus, pendant que le premier traîne encore.
   const t2 = Date.now();
   etatDeLaCaisse();
-  dire(Date.now() - t2 < 50, '④ ...et le suivant non plus, pendant que la mesure court');
+  dire(Date.now() - t2 < SEUIL_IMMEDIAT_MS, '④ ...et le suivant non plus, pendant que la mesure court');
 }
 
 // ─── ⑤ TROIS PANNES, TROIS CAUSES DISTINCTES ───────────────────────────────
@@ -172,7 +195,7 @@ const neuf = (adresse) => {
     neuf(ADRESSE_ESSAI);
     scenario = scen;
     etatDeLaCaisse();
-    await dormir(scen === 'lent' ? 700 : 300);
+    await attendre(() => etatDeLaCaisse().joignable !== null);
     const e = etatDeLaCaisse();
     dire(e.joignable === false, `⑤ ${quoi} ⇒ joignable est faux`);
     dire(e.cause === cause, `⑤ ...et la cause est « ${cause} »`, `lue : ${e.cause}`);
@@ -192,7 +215,7 @@ const neuf = (adresse) => {
   neuf(ADRESSE_ESSAI);
   scenario = 'ok';
   etatDeLaCaisse();
-  await dormir(200);
+  await attendre(() => etatDeLaCaisse().joignable !== null);
   const apresLaPremiere = appels;
   for (let i = 0; i < 20; i++) etatDeLaCaisse();
   await dormir(200);
@@ -208,7 +231,7 @@ const neuf = (adresse) => {
   process.env.CAISSE_FRAICHEUR_MS = '1';
   await dormir(20);
   etatDeLaCaisse();
-  await dormir(200);
+  await attendre(() => appels > apresLaPremiere);
   dire(appels > apresLaPremiere, '⑥ ...mais la fraîcheur expirée relance la mesure',
     `${appels} appel(s)`);
   process.env.CAISSE_FRAICHEUR_MS = '60000';
@@ -224,7 +247,7 @@ const neuf = (adresse) => {
   neuf(ADRESSE_ESSAI);
   scenario = 'ok';
   etatDeLaCaisse();
-  await dormir(300);
+  await attendre(() => etatDeLaCaisse().joignable !== null);
   const e = etatDeLaCaisse();
   const PERMIS = ['configuree', 'adresse', 'joignable', 'bloc', 'ms', 'cause', 'quand'];
   const enTrop = Object.keys(e).filter((k) => !PERMIS.includes(k));
@@ -363,7 +386,7 @@ if (Object.keys(c.grille()).length === 0) {
   noeud.close();
   veveid.close();
   try { rmDossier(dossier, { recursive: true, force: true }); } catch { /* rien */ }
-  console.log(echecs ? `\n❌ ${echecs} écart(s)\n` : '\n✅ la sonde ne fait attendre personne\n');
+  console.log(echecs ? `\n❌ ${echecs} écart(s)\n${resumeEcarts()}\n` : '\n✅ la sonde ne fait attendre personne\n');
   process.exit(echecs ? 1 : 0);
 }
 
@@ -1012,6 +1035,6 @@ noeud.close();
 veveid.close();
 try { rmDossier(dossier, { recursive: true, force: true }); } catch { /* rien */ }
 console.log(echecs
-  ? `\n❌ ${echecs} écart(s)\n`
+  ? `\n❌ ${echecs} écart(s)\n${resumeEcarts()}\n`
   : '\n✅ la sonde ne fait attendre personne, et la caisse ne crédite que ce qu\'elle reconnaît\n');
 process.exit(echecs ? 1 : 0);
