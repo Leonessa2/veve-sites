@@ -303,7 +303,8 @@ const horo = maj ? `${String(maj.getUTCDate()).padStart(2,'0')}.${String(maj.get
     <span class="hero__ref ref--bd">{`// CH.VEVE\n${horo}`}</span>
     {piece && (
       <span class="hero__piece" aria-hidden="true">
-        <img class="ok" src={piece.image} alt="" width="520" height="650"
+        {/* 🔴 LOT ALT (SEO) — la pièce du jour porte son nom (le panneau reste `aria-hidden`). */}
+        <img class="ok" src={piece.image} alt={piece.name || ''} width="520" height="650"
              loading="eager" fetchpriority="high" decoding="async" />
       </span>
     )}

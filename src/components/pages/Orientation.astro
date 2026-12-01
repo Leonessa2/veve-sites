@@ -143,7 +143,7 @@ const rangees = [
       {sets.slice(0, 3).map((c) => {
         const img = (c.items || []).find((i) => i.image);
         return img
-          ? <span class="socle"><img class="socle__net ok" src={img.image} alt=""
+          ? <span class="socle"><img class="socle__net ok" src={img.image} alt={img.name || ''}
                    width="400" height="600" loading="lazy" decoding="async" /></span>
           : <span class="forme forme--xl" style="--c-a:var(--rule-2)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">

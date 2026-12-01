@@ -114,8 +114,13 @@ const vignettes = pileSet(col, pile);
                par le faire — 28 faux rouges au premier tour. `pile__v` ne
                désigne que les trois vignettes de 66 px d'une carte de set.
                ⛔ AUCUNE RÈGLE CSS NE LE VISE : il ne change pas un pixel. */
+            /* 🔴 LOT ALT (SEO, 01/12/2026) — le NOM de la pièce, plus `alt=""`.
+               Bing (scan du 01/12) compte une image de contenu sans texte comme
+               un défaut, et Google Images ne sait pas ce qu'elle montre. La
+               pile reste `aria-hidden` : un lecteur d'écran ne la lit pas, le
+               nom n'est donc pas annoncé deux fois. */
             return <img class="socle__net pile__v ok" src={v.src} data-repli={v.repli}
-                        alt="" width="400" height="600"
+                        alt={i.name || ''} width="400" height="600"
                         loading="lazy" decoding="async" onerror={ONERROR_REPLI} />;
           })()
         ) : (

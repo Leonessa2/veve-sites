@@ -167,7 +167,7 @@ const PAR_TRANCHE = 60;
           <span class="socle">
             <span class="socle__voile"></span>
             {v ? (
-              <img class="socle__net ok" src={v.image} alt="" width="400" height="600"
+              <img class="socle__net ok" src={v.image} alt={v.name || ''} width="400" height="600"
                    loading="lazy" decoding="async" />
             ) : (
               <span class="forme forme--xl" style="--c-a:var(--rule-2)">
