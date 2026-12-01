@@ -1,6 +1,6 @@
 {
   "_lisezMoi": "LE POULS 24 H, CALCULÉ. Ce fichier n'est plus recopié à la main : `engine/tools/preparer_pouls.mjs` le régénère depuis la release `chain-archive-daily` de Leonessa2/scrapeur-veve, le catalogue et `burns_daily.csv`. ⛔ Ne pas l'éditer : relancer l'outil.",
-  "mesureLe": "2026-11-30T19:47:57.183Z",
+  "mesureLe": "2026-12-01T06:45:14.478Z",
   "mesurePar": "https://github.com/Leonessa2/scrapeur-veve/releases/download/chain-archive-daily/transfers_daily_2026-11-29.csv.gz",
   "fenetre": {
     "debutUtc": "2026-11-29T07:00:00Z",
