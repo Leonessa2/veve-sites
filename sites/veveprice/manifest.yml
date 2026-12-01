@@ -300,9 +300,16 @@ publication:
   #   fiches » (dimanche). ⭐ Il se déclenche aussi à la main, en un clic, et
   #   c'est un commit — donc un déploiement de plus. Le gel est IRRÉVERSIBLE À
   #   LA BAISSE : c'est ce qui impose le palier plutôt que le plafond retiré.
+  # 🔴 LOT S1 (SEO, 01/12/2026, décision du relecteur du 30/11) — QUOTAS
+  #   RELEVÉS À L'ÉLIGIBLE. Étude du 30/11 : 1 119 pièces passaient déjà le
+  #   critère (8 jours de floor ou plus) sans avoir de page, faute de place
+  #   (quotas pleins depuis le gel). Critère d'entrée INCHANGÉ ; le plafond de
+  #   12 nouvelles fiches par série est GARDÉ : ~470 entrent au premier build,
+  #   le reste au fil des gels du dimanche. Mesure du 30/11 sur un build réel :
+  #   +36 à +53 Mo de pic, durée inchangée. Avant : 2565 / 6789.
   quotas:
-    collectible: 2565
-    comic: 6789
+    collectible: 2649
+    comic: 7824
   quota_spillover: true    # un type qui ne remplit pas sa part cède ses places à l'autre
   max_new_per_series: 12   # diversité : nouvelles fiches max par série (0 = pas de plafond)
   # 🔢 PLAFOND DU CLASSEMENT D'AMPLITUDE — lot 171 (21/08/2026)
