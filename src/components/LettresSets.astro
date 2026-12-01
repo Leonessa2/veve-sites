@@ -1,0 +1,17 @@
+---
+// 🔴 LOT S0 (SEO) — la barre A-Z des sets. Posée sur l'accueil, les rayons et
+// /sets/ : elle met les 3 256 pages de set à 2 ou 3 clics de l'accueil.
+// Voir `engine/lib/sets_az.mjs`.
+import { dataset } from '../../engine/lib/dataset.mjs';
+import { setsParLettre, cheminLettre } from '../../engine/lib/sets_az.mjs';
+import { t, localize } from '../../engine/lib/i18n.mjs';
+const { lang, ici = null } = Astro.props;
+const ds = await dataset();
+const groupes = setsParLettre([...ds.collections.values()]);
+---
+<nav class="lettres-sets" aria-label={t(lang, 'setsaz.nav')}>
+  <span class="etiq lettres-sets__t">{t(lang, 'setsaz.nav')}</span>
+  {groupes.map((g) => g.lettre === ici
+    ? <span class="lettres-sets__l lettres-sets__l--ici" aria-current="page">{g.lettre.toUpperCase()}</span>
+    : <a class="lettres-sets__l" href={localize(lang, cheminLettre(g.lettre))}>{g.lettre.toUpperCase()}</a>)}
+</nav>
