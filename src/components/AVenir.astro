@@ -89,7 +89,8 @@ const jour = (iso) => new Date(`${iso}T00:00:00Z`)
               illustré garde exactement la mise en page d'avant. Un cadre gris
               « visuel à venir » sur une carte qui annonce justement quelque
               chose « à venir » dirait deux attentes avec le même dessin. */}
-          {d.image && <img class="avenir__v" src={d.image} alt=""
+          {/* 🔴 LOT ALT (SEO) — le visuel porte le nom du drop. */}
+          {d.image && <img class="avenir__v" src={d.image} alt={titre}
                            aria-hidden="true" loading="lazy" decoding="async" />}
           {/* 🔴 LOT 158 — UN BLOC DE TEXTE, PARCE QUE LA CARTE A DEUX COLONNES.
               La pilule empilait cinq `<span>` sur une seule ligne ; la bande
