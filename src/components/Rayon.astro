@@ -209,7 +209,21 @@ const url = (p) => (p <= 1 ? racine : `${racine}page/${p}/`);
 // ⭐⭐ LE FIL DE PAGINATION RESTE COURT : 1 · … · n-1 · n · n+1 · … · N.
 //    835 pages de comics ne se listent pas ; personne ne clique « page 400 »,
 //    mais tout le monde veut la première et la dernière.
-const fenetre = [...new Set([1, n - 1, n, n + 1, pages].filter((p) => p >= 1 && p <= pages))]
+// 🔴 LOT S0 (SEO, 01/12/2026) — DES SAUTS, POUR QUE GOOGLE ARRIVE AUX FICHES.
+//    Mesuré le 30/11 sur le vrai site : avec « 1 · n-1 · n · n+1 · N » seuls,
+//    9 030 adresses du plan étaient à plus de 50 clics de l'accueil (jusqu'à
+//    343) — Google lit ces fiches comme sans importance. La fenêtre porte
+//    maintenant trois échelles autour de la page courante : les CENTAINES
+//    (1, 101, 201…), les DIZAINES de la centaine courante, les UNITÉS de la
+//    dizaine courante. Toute page est à 3 clics de la page 1, donc toute fiche
+//    à 5 clics de l'accueil au plus. Aucune adresse, aucun titre ne change.
+const cent0 = Math.floor((n - 1) / 100) * 100;
+const diz0 = Math.floor((n - 1) / 10) * 10;
+const sauts = [];
+for (let p = 1; p <= pages; p += 100) sauts.push(p);
+for (let p = cent0 + 1; p <= Math.min(cent0 + 100, pages); p += 10) sauts.push(p);
+for (let p = diz0 + 1; p <= Math.min(diz0 + 10, pages); p += 1) sauts.push(p);
+const fenetre = [...new Set([1, n - 1, n, n + 1, pages, ...sauts].filter((p) => p >= 1 && p <= pages))]
   .sort((a, b) => a - b);
 
 // 🔒 LE CADENAS DU LOT 155 — ⭐ IL VOYAGE PAR UN ATTRIBUT, IL N'EST PAS RECOPIÉ

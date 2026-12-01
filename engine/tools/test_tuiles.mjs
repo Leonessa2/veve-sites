@@ -63,9 +63,14 @@ const PORT_SESSION = PORT + 1;
 
 let ko = 0;
 let indecidable = 0;
+// 🔴 01/12/2026 — LES ÉCARTS SONT REDITS À LA FIN. Le 30/11, le déploiement de
+//   `3c75551` est tombé sur « ❌ tuiles : 1 écart(s) », et le journal de Coolify
+//   (tronqué à sa fin) ne montrait PAS lequel : impossible de dire si le banc
+//   était fragile ou le site faux. Le résumé tient dans les dernières lignes.
+const ecarts = [];
 const verifie = (titre, ok, detail = '') => {
   console.log(`  ${ok ? '✅' : '❌'} ${titre}${detail ? `   — ${detail}` : ''}`);
-  if (!ok) ko++;
+  if (!ok) { ko++; ecarts.push(`${titre}${detail ? `   — ${detail}` : ''}`); }
 };
 // ⭐⭐⭐ TROIS VERDICTS. « Je n'ai pas pu mesurer » n'est pas « c'est conforme ».
 const indecis = (titre, pourquoi) => {
@@ -76,7 +81,7 @@ const fin = (code) => {
   console.log(
     ko === 0 && indecidable === 0 ? '\n✅ tuiles : tout est conforme'
     : ko === 0 ? `\n⚠️  tuiles : conforme, mais ${indecidable} point(s) INDÉCIDABLE(S)`
-    : `\n❌ tuiles : ${ko} écart(s)`);
+    : `\n❌ tuiles : ${ko} écart(s)\n${ecarts.map((e) => `   ❌ ${e}`).join('\n')}`);
   process.exit(code ?? (ko === 0 ? 0 : 1));
 };
 

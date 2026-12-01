@@ -3,6 +3,7 @@
 // ⛔ Propre à veveprice (aucune page de prix chez vevewiki).
 import Base from '../../layouts/Base.astro';
 import CarteSet from '../CarteSet.astro';
+import LettresSets from '../LettresSets.astro';
 import BandeauOutil from '../BandeauOutil.astro';
 // ⚡ LOT 139 — le pilote de cette page quitte le HTML : voir le point d'appel
 //   en bas de fichier, et l'en-tête de `src/socle/modules/series.js`.
@@ -137,6 +138,9 @@ const PAR_TRANCHE = 60;
       <BandeauOutil titre={t(lang, 'collections.title')}
                     compte={`${cols.length.toLocaleString(nf)} ${t(lang, 'collections.count')}`}
                 perche="sets" lang={lang} />
+      {/* 🔴 LOT S0 (SEO) — l'index A-Z : /sets/ et /collections/ n'affichent que
+          60 sets ; la barre relie les 3 256. */}
+      <LettresSets lang={lang} />
     </div>
     {/* ⭐ MEME DEFAUT ICI, ET IL VENAIT DU MEME COPIER-COLLER : trois
         hexagones en dur au lieu des trois collections de tete. La pile de la

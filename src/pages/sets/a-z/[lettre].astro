@@ -1,0 +1,37 @@
+---
+// 🔴 LOT S0 (SEO, 01/12/2026) — une page par initiale, qui relie TOUS les sets
+// de cette lettre. `noindex,follow`, hors du plan du site (voir sets_az.mjs).
+import Base from '../../../layouts/Base.astro';
+import LettresSets from '../../../components/LettresSets.astro';
+import { priceEnabled } from '../../../../engine/lib/features.mjs';
+import { dataset } from '../../../../engine/lib/dataset.mjs';
+import { setsParLettre, cheminLettre } from '../../../../engine/lib/sets_az.mjs';
+import { t, localize, locales, numberLocale } from '../../../../engine/lib/i18n.mjs';
+export async function getStaticPaths() {
+  if (!priceEnabled()) return [];
+  const ds = await dataset();
+  return setsParLettre([...ds.collections.values()])
+    .map((g) => ({ params: { lettre: g.lettre }, props: { sets: g.sets.map((c) => ({ slug: c.slug, name: c.name })) } }));
+}
+const lang = locales().def;
+const nf = numberLocale[lang] || 'en-GB';
+const { lettre } = Astro.params;
+const { sets } = Astro.props;
+const L = lettre.toUpperCase();
+const ds = await dataset();
+---
+<Base sect="sets" lang={lang} path={cheminLettre(lettre)} noindex={true} updatedAt={ds.updatedAt}
+      title={t(lang, 'setsaz.title', { l: L })}
+      description={t(lang, 'setsaz.desc', { n: sets.length.toLocaleString(nf), l: L })}
+      crumbs={[{ name: t(lang, 'home.crumb'), url: localize(lang, '/') },
+               { name: t(lang, 'collections.title'), url: localize(lang, '/collections/') },
+               { name: L, url: localize(lang, cheminLettre(lettre)) }]}>
+  <div class="wrap">
+    <h1 class="mono-t">{t(lang, 'setsaz.title', { l: L })}</h1>
+    <p class="muted">{t(lang, 'setsaz.desc', { n: sets.length.toLocaleString(nf), l: L })}</p>
+    <LettresSets lang={lang} ici={lettre} />
+    <ul class="liste-sets-az">
+      {sets.map((c) => <li><a href={localize(lang, `/collection/${c.slug}/`)}>{c.name}</a></li>)}
+    </ul>
+  </div>
+</Base>

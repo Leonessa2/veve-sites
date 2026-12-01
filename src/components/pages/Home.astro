@@ -32,6 +32,7 @@ import AVenir from '../AVenir.astro';   // ⏳ LOT 113 — les drops annoncés (
 import { serie, dureeLecture, SEUIL_PAGE_TAG } from '../../../engine/lib/blog.mjs';
 import { choisirDuJour } from '../../../engine/lib/jour_du_build.mjs';
 import { floora } from '../../../engine/lib/floora.mjs';   // 🔴 LOT 7 (refonte v5) — Floora « chrono » sur la porte des hausses
+import LettresSets from '../LettresSets.astro';   // 🔴 LOT S0 (SEO) — index A-Z des sets
 
 const { lang } = Astro.props;
 const m = manifest();
@@ -581,6 +582,8 @@ const horo = maj ? `${String(maj.getUTCDate()).padStart(2,'0')}.${String(maj.get
           jamais lu » du lot 126. */}
       {cols.map((c) => (<CarteSet lang={lang} col={c} />))}
     </div>
+    {/* 🔴 LOT S0 (SEO) — la barre A-Z : TOUS les sets à 2 clics de l'accueil. */}
+    <LettresSets lang={lang} />
 
     {episodes.length > 0 && (
       <>

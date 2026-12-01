@@ -4407,3 +4407,15 @@ div.fiche{grid-template-areas:"viz txt"}
    ⭐ On ne touche pas à `[hidden]` : la règle ne vise que le cas où l'hôte du
    tableau est visible ET porte l'état vide. En vue tuiles, la phrase reste. */
 #vue-tbl:not([hidden]):has(> .etat) ~ #vide{ display:none; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   LOT S0 (SEO, 01/12/2026) — LA BARRE A-Z DES SETS ET SES PAGES DE LETTRE
+   ─────────────────────────────────────────────────────────────────────────── */
+.lettres-sets{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:var(--s3) 0 0; }
+.lettres-sets__t{ margin-right:var(--s2); color:var(--muted); }
+.lettres-sets__l{ display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px;
+  padding:0 6px; border:1px solid var(--rule); border-radius:6px; font-size:12px; font-weight:600; color:var(--text-2); }
+.lettres-sets__l:hover{ border-color:var(--sect-a); color:var(--sect-a); text-decoration:none; }
+.lettres-sets__l--ici{ background:var(--sect-1v); border-color:var(--sect-a); color:var(--sect-a); }
+.liste-sets-az{ list-style:none; padding:0; margin:var(--s5) 0; columns:3 240px; column-gap:var(--s5); }
+.liste-sets-az li{ break-inside:avoid; padding:4px 0; border-bottom:1px solid var(--rule); font-size:13.5px; }
