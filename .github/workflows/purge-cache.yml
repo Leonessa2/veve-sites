@@ -88,45 +88,43 @@ jobs:
       #   balise depuis une reponse `HIT` reviendrait a demander au cache s'il
       #   est perime — il repondra toujours non.
       # ══════════════════════════════════════════════════════════════════════
-      - name: Attendre que les DEUX sites servent le nouveau build
+      - name: Attendre que veveprice serve le nouveau build (/api/sante)
         id: attente
         env:
-          # ⭐⭐ ON COMPARE AU COMMIT, PAS A L'HEURE DU RUN — ET C'EST UNE MESURE.
-          #   Ce depot sait que GitHub demarre parfois ses runs avec 2 h 20 de
-          #   retard sous charge. Un run parti en retard trouverait un build
-          #   DEJA atterri mais ANTERIEUR a son propre demarrage, et attendrait
-          #   15 minutes un evenement deja passe. Le commit, lui, est l'instant
-          #   ou le deploiement a ete COMMANDE : c'est la bonne borne.
-          # ⚠️ Vide sur un lancement manuel — d'ou le repli ci-dessous.
           HORODATE_COMMIT: ${{ github.event.head_commit.timestamp }}
+        # ══════════════════════════════════════════════════════════════════
+        # 🔴🔴 01/12/2026 — DEUX PURGES DE SUITE AVANT LA BASCULE (S0, S1).
+        # ══════════════════════════════════════════════════════════════════
+        #   Mesuré : S0 fusionné à 07:07:47 UTC, Coolify a basculé à 07:24:30 ;
+        #   S1 fusionné à 08:59:42, bascule à 09:19:18. L'ancienne attente
+        #   (20 × 45 s = 15 min, et les DEUX sites) a épuisé ses essais —
+        #   vevewiki.com n'est plus construit par ce dépôt (il vit dans
+        #   `encyclo`), il ne pouvait donc JAMAIS devenir « frais » — puis a
+        #   purgé ~1 à 4 min AVANT la bascule, en VERT (un simple warning).
+        #   Cloudflare a remis l'ANCIENNE page en cache : il a fallu relancer
+        #   la purge à la main les deux fois.
+        # ⭐ CE QU'ON ATTEND MAINTENANT : que `/api/sante` de veveprice
+        #   (route dynamique, `no-store`, jamais en cache) annonce un `build`
+        #   POSTÉRIEUR au commit — donc le build déclenché par ce dépôt.
+        #   Coolify n'a pas de `watch_paths` : chaque poussée sur `main`
+        #   reconstruit veveprice, il y a toujours un build à attendre.
+        # ⭐ DÉLAI MAXIMAL : 40 min (53 × 45 s). Une mise en ligne prend 15 à
+        #   20 min ; deux à la file (fusion + reconstruction quotidienne)
+        #   peuvent en prendre 35. Au-delà, ON PURGE QUAND MÊME (une purge sans
+        #   nouveau build est inoffensive) MAIS LE RUN FINIT EN ROUGE, et Discord
+        #   est prévenu : jamais plus de purge trop tôt en silence.
+        # ⭐ Sur `workflow_dispatch`, rien n'est en vol : purge immédiate (inchangé).
+        # ⭐ On compare au COMMIT, pas à l'heure du run (GitHub démarre parfois
+        #   ses runs avec des heures de retard) — règle du 11/08, gardée.
+        # ⚠️ vevewiki.com reste PURGÉ à chaque poussée (inchangé), il n'est
+        #   simplement plus attendu.
         run: |
           set -u
-
-          # ══════════════════════════════════════════════════════════════════
-          # 🔴🔴🔴 LE DECLENCHEUR DECIDE DU SENS DE LA MESURE.  (mesure du 11/08)
-          # ══════════════════════════════════════════════════════════════════
-          #   Sur `push`, un deploiement est EN VOL : attendre un build plus
-          #   recent que le commit, c'est attendre qu'il atterrisse. La mesure
-          #   a un sens.
-          #   Sur `workflow_dispatch`, RIEN N'EST EN VOL. Un lancement manuel ne
-          #   declenche aucune reconstruction : la condition « un build plus
-          #   recent » ne peut JAMAIS etre satisfaite. Le run #2 a donc epuise
-          #   ses 20 essais — 15 minutes d'attente pure — avant de purger.
-          #
-          # ⭐⭐⭐ UNE CONDITION PEUT ETRE JUSTE ET VIDE DE SENS SELON CE QUI L'A
-          #   DECLENCHEE. Et elle ne s'en plaint pas : elle attend. Un controle
-          #   qui attend ressemble a un controle qui travaille.
-          # ⛔ NE PAS « REPARER » CA EN RACCOURCISSANT L'ATTENTE : sur `push`
-          #   elle est necessaire, purger avant la fin du build remettrait
-          #   l'ANCIENNE page en cache pour 2 h de plus.
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            echo "Lancement MANUEL : aucun deploiement en vol, il n'y a rien a attendre."
-            echo "On purge immediatement — c'est precisement ce qu'on demande en relancant a la main."
-            echo "frais_price=1" >> "$GITHUB_OUTPUT"
-            echo "frais_wiki=1"  >> "$GITHUB_OUTPUT"
+            echo "Lancement MANUEL : aucun deploiement en vol, purge immediate."
+            echo "delai_depasse=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
           if [ -n "${HORODATE_COMMIT:-}" ]; then
             DEPART=$(date -u -d "$HORODATE_COMMIT" +%s 2>/dev/null || date -u +%s)
             echo "Borne = l'horodate du commit ($HORODATE_COMMIT)."
@@ -134,53 +132,32 @@ jobs:
             DEPART=$(date -u +%s)
             echo "Aucune horodate de commit — repli sur l'heure du run."
           fi
-          echo "Le build doit etre posterieur a : $(date -u -d "@${DEPART}" +%FT%TZ)"
-          frais_price=0; frais_wiki=0
-          for i in $(seq 1 20); do
+          lire_build() {
+            curl -sS --max-time 25 -H 'Cache-Control: no-cache' \
+              "https://veveprice.com/api/sante?cb=$(date +%s%N)" 2>/dev/null \
+              | grep -o '"build":"[^"]*"' | head -1 | sed 's/.*:"//; s/"$//'
+          }
+          AVANT=$(lire_build)
+          echo "Build servi au depart : ${AVANT:-inconnu}"
+          echo "Le build attendu doit etre posterieur a : $(date -u -d "@${DEPART}" +%FT%TZ)"
+          frais=0
+          for i in $(seq 1 53); do
             sleep 45
-            for s in veveprice vevewiki; do
-              [ "$s" = veveprice ] && [ "$frais_price" = 1 ] && continue
-              [ "$s" = vevewiki ]  && [ "$frais_wiki"  = 1 ] && continue
-              bt=$(curl -sS --max-time 25 -H 'Cache-Control: no-cache' \
-                     "https://${s}.com/?cb=$(date +%s%N)" 2>/dev/null \
-                   | grep -o 'name="build-time" content="[^"]*"' \
-                   | head -1 | sed 's/.*content="//; s/"$//')
-              [ -z "$bt" ] && { echo "  $s (essai $i) : aucune balise build-time."; continue; }
-              ts=$(date -u -d "$bt" +%s 2>/dev/null || echo 0)
-              if [ "$ts" -ge "$DEPART" ]; then
-                echo "  $s : build frais ($bt), essai $i."
-                [ "$s" = veveprice ] && frais_price=1 || frais_wiki=1
-              else
-                echo "  $s (essai $i) : sert encore le build du $bt."
-              fi
-            done
-            [ "$frais_price" = 1 ] && [ "$frais_wiki" = 1 ] && break
+            bt=$(lire_build)
+            [ -z "$bt" ] && { echo "  essai $i : /api/sante muet (bascule en cours ?)."; continue; }
+            ts=$(date -u -d "$bt" +%s 2>/dev/null || echo 0)
+            if [ "$ts" -ge "$DEPART" ]; then
+              echo "  build frais ($bt), essai $i — on laisse 30 s au conteneur, puis on purge."
+              frais=1; sleep 30; break
+            fi
+            echo "  essai $i : sert encore le build du $bt."
           done
-          echo "frais_price=$frais_price" >> "$GITHUB_OUTPUT"
-          echo "frais_wiki=$frais_wiki"   >> "$GITHUB_OUTPUT"
-
-          # ⛔ ON NE SORT PAS EN ERREUR ICI, ET C'EST DELIBERE.
-          #   Une poussee qui ne touche que `.github/workflows/` ne declenche
-          #   pas toujours une reconstruction : exiger un build frais ferait
-          #   rougir ce workflow a chaque depot de workflow — un faux rouge
-          #   recurrent, et un faux rouge recurrent finit par ne plus etre lu.
-          # ⭐ Une purge sans nouveau build est INOFFENSIVE : elle vide le cache,
-          #   la requete suivante recharge le MEME contenu depuis l'origine. Le
-          #   seul cout est un TTFB plus lent pendant quelques minutes.
-          if [ "$frais_price" != 1 ] || [ "$frais_wiki" != 1 ]; then
-            echo "::warning::apres 15 min, un site au moins n'a pas servi de build plus recent (price=$frais_price wiki=$frais_wiki). On purge quand meme : sans effet visible attendu."
+          if [ "$frais" = 1 ]; then
+            echo "delai_depasse=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::apres 40 min, veveprice sert encore un build anterieur au commit. On purge quand meme, et ce run finira en ROUGE."
+            echo "delai_depasse=1" >> "$GITHUB_OUTPUT"
           fi
-
-      # ══════════════════════════════════════════════════════════════════════
-      # ⛔⛔ UNE PURGE PAR ZONE, ELLE NE VOYAGE PAS — meme regle que les en-tetes
-      #   du lot 135B et que les Cache Rules du lot 138. `veveprice.com` et
-      #   `vevewiki.com` sont deux zones distinctes. Mesure du 11/08 : apres la
-      #   pose sur veveprice, vevewiki etait encore nu.
-      # ⚠️ `purge_everything` emporte aussi les fichiers a empreinte
-      #   (`/socle-<hash>.js`, `/theme-<hash>.css`). C'est voulu et sans risque :
-      #   leur nom change a chaque build, donc ils n'ont de toute facon plus de
-      #   lecteur. Le cout est quelques requetes d'origine de plus.
-      # ══════════════════════════════════════════════════════════════════════
       - name: Purger les deux zones
         env:
           JETON: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
@@ -251,6 +228,13 @@ jobs:
       # ⭐ LA SENTINELLE — sans elle, un echec de purge se decouvre en cherchant
       #   pourquoi un correctif « ne fait rien ». C'est le webhook deja mutualise
       #   ailleurs dans ce depot, pas un second canal.
+      - name: Le delai d'attente a-t-il ete depasse ?
+        # 🔴 01/12/2026 — la purge a eu lieu (ci-dessus), mais sans build frais
+        #   elle n'a peut-etre rien change : on le DIT, en rouge.
+        if: steps.attente.outputs.delai_depasse == '1'
+        run: |
+          echo "::error::purge faite SANS avoir vu le nouveau build (40 min) — verifier Coolify, puis relancer cette purge a la main."
+          exit 1
       - name: Prevenir Discord si la purge a echoue
         if: failure()
         continue-on-error: true
