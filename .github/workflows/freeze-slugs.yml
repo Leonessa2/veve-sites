@@ -160,3 +160,43 @@ jobs:
           payload=$(printf '{"content":"🔴 **veve-sites** : le gel hebdomadaire des adresses a échoué.\\nLes adresses des fiches peuvent bouger au prochain build — c'est du SEO qui se perd en silence.\\n%s"}' "$run_url")
           curl -sS -X POST -H 'Content-Type: application/json' \
                -d "$payload" "${DISCORD_ALERTE_TECH_WEBHOOK}" || true
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # 🔴 02/12/2026 — PURGER APRÈS LE GEL (décision du relecteur du 01/12).
+  # ══════════════════════════════════════════════════════════════════════════
+  # Chaque commit sur `main` redéploie veveprice (Coolify n'a pas de
+  # `watch_paths`). Mais un commit fait par ce workflow ne déclenche pas
+  # « Purger le cache Cloudflare » (GitHub ne lance rien sur un `push` de son
+  # propre jeton) : le 01/12, Cloudflare a servi l'ancienne page jusqu'à une
+  # purge manuelle. On lance donc la purge ICI, par `workflow_dispatch` (seul
+  # déclencheur qu'un jeton de workflow a le droit d'utiliser), avec
+  # l'horodate du DERNIER commit de gel : elle attend le nouveau build sur
+  # `/api/sante` (40 min au plus, puis rouge), comme pour un dépôt normal.
+  # ⭐ Rien n'a été gelé (aucun commit de ce run) : aucune purge.
+  # ⭐ `if: always()` : un site en échec dans la matrice n'empêche pas de purger
+  #   pour ceux qui ont été gelés et poussés.
+  purger:
+    needs: freeze
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - name: Lancer la purge si ce run a gelé quelque chose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git pull --quiet origin main
+          debut=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .run_started_at)
+          dernier=$(git log --since="$debut" --author="github-actions" --grep="^Gel des adresses" --format=%cI -1 || true)
+          if [ -z "$dernier" ]; then
+            echo "Aucun commit de gel depuis $debut : rien a purger."
+            exit 0
+          fi
+          echo "Dernier commit de gel : $dernier — on lance la purge, qui attendra ce build."
+          gh workflow run purge-cache.yml --ref main -f attendre_depuis="$dernier"
