@@ -146,18 +146,31 @@ const t = tableGel301([
 ]);
 verifie('chaque adresse avec et sans barre finale, sans doublon', t.adresses === 4, `${t.adresses} entree(s)`);
 verifie('un chemin non sur est ecarte, pas echappe', t.ecartees === 2 && !t.texte.includes('"'), `${t.ecartees} ecartee(s)`);
-verifie('format de ligne nginx', t.texte.split('\n').filter((l) => l && !l.startsWith('#')).every((l) => /^\/\S* \/\S*\/;$/.test(l)));
+verifie('format : un location exact par adresse, 301 en https par $proto_visiteur',
+  t.texte.split('\n').filter((l) => l && !l.startsWith('#'))
+    .every((l) => /^location = \/\S* \{ return 301 \$proto_visiteur:\/\/\$host\/\S*\/; \}$/.test(l)));
 const conf = readFileSync(join(RACINE, 'nginx.server.conf'), 'utf8');
-verifie('nginx inclut la table dans un map', /map \$uri \$gel_cible \{[^}]*include \/app\/\.reserve\/gel-301\.map;/.test(conf));
-const blocRacine = conf.slice(conf.indexOf('  location / {'));
-verifie('location / redirige AVANT try_files',
-  blocRacine.indexOf('if ($gel_cible) { return 301 $proto_visiteur://$host$gel_cible; }') > -1
-  && blocRacine.indexOf('if ($gel_cible)') < blocRacine.indexOf('try_files $uri'));
+const sansCommentaires = conf.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+const posServer = sansCommentaires.indexOf('server {');
+const posInclude = sansCommentaires.indexOf('include /app/.reserve/gel-301.conf;');
+verifie('nginx inclut la table DANS le server', posServer > -1 && posInclude > posServer);
+// 🔴 02/12 : un `map` a cles longues a empeche le conteneur de demarrer
+//   (map_hash_bucket_size, non reglable apres le `map` du nginx.conf d'Alpine).
+verifie('aucun map a cles d\'adresses (le conteneur refusait de demarrer)', !/map \$uri\b/.test(sansCommentaires) && !/map_hash_/.test(sansCommentaires));
 const lanceur = readFileSync(join(RACINE, 'docker-entrypoint.sh'), 'utf8');
 verifie('le lanceur pose une table vide si elle manque, avant nginx -t',
-  lanceur.includes('GEL301=/app/.reserve/gel-301.map') && lanceur.indexOf('GEL301=') < lanceur.indexOf('nginx -t'));
+  lanceur.includes('GEL301=/app/.reserve/gel-301.conf') && lanceur.indexOf('GEL301=') < lanceur.indexOf('nginx -t'));
 const docker = readFileSync(join(RACINE, 'Dockerfile'), 'utf8');
 verifie('l\'image embarque .reserve', docker.includes('COPY --from=build /app/.reserve ./.reserve'));
+// 🔴 Le deploiement de e0faf78 est tombe la-dessus (02/12) : les bancs de
+//   l'image tournent sur l'echantillon, jamais gele.
+const etage = docker.slice(0, docker.indexOf('AS runtime'));
+const posVeveGel = etage.indexOf('ENV VEVE_GEL=1');
+const premierBanc = etage.search(/^RUN .*WAREHOUSE_OFFLINE=1/m);
+verifie('l\'image fait choisir les fiches a ses bancs hors ligne (ENV VEVE_GEL=1 avant le premier)',
+  posVeveGel > -1 && premierBanc > -1 && posVeveGel < premierBanc);
+const ligneBuild = etage.split('\n').find((l) => /^RUN .*npm run build/.test(l)) || '';
+verifie('le vrai build de l\'image reste strict (VEVE_GEL=0 sur sa ligne)', /VEVE_GEL=0 [^&;]*npm run build/.test(ligneBuild), ligneBuild.slice(0, 120));
 const quotidien = readFileSync(join(RACINE, '.github', 'workflows', 'rebuild-daily.yml'), 'utf8');
 verifie('la reconstruction quotidienne gele', quotidien.includes('lastmod-prix.mjs --site veveprice --geler'));
 verifie('la table part dans le commit du jour', quotidien.includes('git add sites/veveprice/slugs.json'));

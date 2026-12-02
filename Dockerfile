@@ -33,6 +33,14 @@ ARG SITE_URL=https://veveprice.com
 ENV SITE=$SITE SITE_URL=$SITE_URL
 # Marge de securite : le catalogue et l'historique grandissent avec le temps.
 ENV NODE_OPTIONS=--max-old-space-size=3072
+# 🧊 02/12/2026 — GEL A LA PREMIERE PUBLICATION. Les bancs ci-dessous tournent
+# sur l'ECHANTILLON hors ligne, dont aucun uuid n'est gele : en mode strict ils
+# jugeraient un site sans fiche (mesure : deploiement de e0faf78, tombe en 35 s
+# sur `test:rayon`, « page 1 entierement muette »). VEVE_GEL=1 leur fait choisir
+# les fiches comme le gel quotidien (rien n'est ecrit). ⛔ LE VRAI BUILD, PLUS
+# BAS, POSE `VEVE_GEL=0` SUR SA PROPRE LIGNE : lui ne publie que l'adresse
+# gelee. `test:gel` verifie les deux.
+ENV VEVE_GEL=1
 
 # Le mode est LU DANS LE MANIFESTE, une fois, et depose dans un fichier que
 # toutes les etapes suivantes relisent (chaque RUN est un shell distinct).
@@ -368,7 +376,7 @@ RUN WAREHOUSE_OFFLINE=1 npm run test:adresses
 # pas, donc les pages rendues a la demande — /compte/, /favoris/, /market/ —
 # rendent du texte NU, deja dans la bonne langue. Les deux mondes ne se croisent
 # jamais, et c'est cette ligne-ci qui le garantit.
-RUN set -e; node engine/lib/chrono_build.mjs build; export RENDERING=$(cat /app/.rendering); I18N_MARQUAGE=1 npm run build && mkdir -p /app/.reserve
+RUN set -e; node engine/lib/chrono_build.mjs build; export RENDERING=$(cat /app/.rendering); VEVE_GEL=0 I18N_MARQUAGE=1 npm run build && mkdir -p /app/.reserve
 
 # 🌍🔴🔴 ET LE POST-TRAITEMENT, IMMEDIATEMENT APRES LE BUILD.
 # Il convertit les sentinelles en `data-i18n` et ecrit les dictionnaires servis.

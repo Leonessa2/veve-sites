@@ -58,9 +58,9 @@ echo "[demarrage] precompression : $(find "$CONTENU" -name '*.gz' -type f | wc -
 # table vide ne casse rien (ces adresses rendraient un 404) : on la pose, et
 # on le DIT, au lieu d'arreter le site pour ca.
 if [ "$MODE" = "server" ]; then
-  GEL301=/app/.reserve/gel-301.map
+  GEL301=/app/.reserve/gel-301.conf
   if [ -f "$GEL301" ]; then
-    echo "[demarrage] redirections des adresses gelees : $(grep -c ';$' "$GEL301" || true) entree(s)"
+    echo "[demarrage] redirections des adresses gelees : $(grep -c '^location' "$GEL301" || true) entree(s)"
   else
     echo "[demarrage] ATTENTION : $GEL301 absente (le build ne l'a pas deposee) — table vide, ces adresses rendront un 404" >&2
     mkdir -p /app/.reserve && : > "$GEL301"

@@ -1,6 +1,6 @@
 // Leonessa2/veve-sites — engine/lib/astro_gel301.mjs  (02/12/2026)
-// 🧊 Depose `.reserve/gel-301.map`, lu par nginx (nginx.server.conf, bloc
-// `map $uri $gel_cible`). `.reserve/` est copie dans l'image et n'est PAS
+// 🧊 Depose `.reserve/gel-301.conf`, inclus par nginx dans le `server`
+// (nginx.server.conf). `.reserve/` est copie dans l'image et n'est PAS
 // servi au public.
 // ⭐ `astro:build:done` : `dataset()` est deja en memoire, l'appel est gratuit.
 // ⛔ Jamais bloquant pour le build, mais jamais muet : sans la table, une

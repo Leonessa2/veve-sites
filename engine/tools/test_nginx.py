@@ -57,9 +57,10 @@ def analyser(fragment: pathlib.Path, tmp: pathlib.Path):
     # dans /app/.reserve/ ; elle n'existe pas ici. On la remplace par une
     # table de meme format (deux lignes, avec et sans barre finale) : crossplane
     # suit les `include`, et juge ainsi aussi la forme des lignes.
-    table = tmp / 'gel-301.map'
-    table.write_text('/collectibles/a/b/ /collection/a/;\n/collectibles/a/b /collection/a/;\n', encoding='utf-8')
-    texte = texte.replace('/app/.reserve/gel-301.map', str(table))
+    table = tmp / 'gel-301.conf'
+    table.write_text('location = /collectibles/a/b/ { return 301 $proto_visiteur://$host/collection/a/; }\n'
+                     'location = /collectibles/a/b { return 301 $proto_visiteur://$host/collection/a/; }\n', encoding='utf-8')
+    texte = texte.replace('/app/.reserve/gel-301.conf', str(table))
     (tmp / 'http.d' / 'default.conf').write_text(texte, encoding='utf-8')
     racine = tmp / 'nginx.conf'
     racine.write_text(
