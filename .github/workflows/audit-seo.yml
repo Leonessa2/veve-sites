@@ -72,6 +72,9 @@ jobs:
           # une raison qui n'a rien a voir avec ce qu'il mesure.
           WAREHOUSE_OFFLINE: '1'
           ALLOW_SAMPLE: '1'
+          # 🧊 Aucun uuid de l'echantillon n'est gele : sans VEVE_GEL=1, le
+          #   gel a la premiere publication rendrait un site sans fiche.
+          VEVE_GEL: '1'
         run: |
           MODE=$(sed -n 's/^rendering:[[:space:]]*\([a-zA-Z]*\).*/\1/p' "sites/$SITE/manifest.yml" | head -1)
           [ -n "$MODE" ] || MODE=static

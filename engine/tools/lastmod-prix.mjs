@@ -49,6 +49,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { dataset } from '../lib/dataset.mjs';
 import { priceEnabled } from '../lib/features.mjs';
+import { gelerAdresses } from '../lib/gel.mjs';
 
 const args = process.argv.slice(2);
 const opt = (nom, def = null) => {
@@ -70,6 +71,11 @@ if (process.env.SITE && process.env.SITE !== SITE) {
   process.exit(2);
 }
 process.env.SITE = SITE;
+// 🧊 `--geler` (reconstruction quotidienne, 02/12/2026) : les nouvelles fiches
+// sont choisies ET gelees dans cette meme lecture de l'entrepot. VEVE_GEL est
+// lu par `dataset()` a l'appel : il doit etre pose avant.
+const GELER = args.includes('--geler');
+if (GELER) process.env.VEVE_GEL = '1';
 
 const RACINE = process.env.PROJECT_ROOT || process.cwd();
 const FICHIER = join(RACINE, 'engine', 'data', `lastmod.${SITE}.json`);
@@ -200,6 +206,18 @@ async function main() {
     + `${bouges} avec un contenu modifie, ${disparues} sortie(s) de la vitrine.`);
   console.log(`               ${dates.size} date(s) distincte(s) sur les fiches.`);
   if (changees.length) console.log(`               index modifie(s) : ${changees.join(', ')}`);
+  if (GELER) {
+    const r = gelerAdresses(ds, { root: RACINE, site: SITE });
+    if (r.ecrit) {
+      console.log(`[gel] adresses gelees : ${r.total} au total ${JSON.stringify(r.parRacine)}, ${r.ajoutees} nouvelle(s)`);
+    } else {
+      // ⛔ Pas d'echec : la reconstruction doit continuer (les prix du jour
+      //   valent mieux que ceux d'hier). Le workflow lit ce marqueur et alerte ;
+      //   le build ne publiera que les adresses deja gelees.
+      console.log(`[gel] REFUSE : ${r.raison}`);
+      console.log(`::warning title=Gel des adresses refuse::${r.raison}`);
+    }
+  }
   return 0;
 }
 

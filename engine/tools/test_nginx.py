@@ -52,7 +52,15 @@ def analyser(fragment: pathlib.Path, tmp: pathlib.Path):
     """Enveloppe le fragment dans un nginx.conf minimal et l'analyse."""
     tmp.mkdir(parents=True, exist_ok=True)
     (tmp / 'http.d').mkdir(exist_ok=True)
-    (tmp / 'http.d' / 'default.conf').write_text(fragment.read_text(encoding='utf-8'), encoding='utf-8')
+    texte = fragment.read_text(encoding='utf-8')
+    # 🧊 02/12/2026 — la table des 301 des adresses gelees est ECRITE AU BUILD
+    # dans /app/.reserve/ ; elle n'existe pas ici. On la remplace par une
+    # table de meme format (deux lignes, avec et sans barre finale) : crossplane
+    # suit les `include`, et juge ainsi aussi la forme des lignes.
+    table = tmp / 'gel-301.map'
+    table.write_text('/collectibles/a/b/ /collection/a/;\n/collectibles/a/b /collection/a/;\n', encoding='utf-8')
+    texte = texte.replace('/app/.reserve/gel-301.map', str(table))
+    (tmp / 'http.d' / 'default.conf').write_text(texte, encoding='utf-8')
     racine = tmp / 'nginx.conf'
     racine.write_text(
         'events { worker_connections 1024; }\n'

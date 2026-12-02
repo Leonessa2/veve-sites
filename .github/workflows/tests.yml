@@ -73,6 +73,15 @@ concurrency:
 jobs:
   bancs:
     runs-on: ubuntu-latest
+    # 🧊 02/12/2026 — GEL A LA PREMIERE PUBLICATION. En production, veveprice
+    #   ne publie que les adresses de slugs.json. Ici on construit sur
+    #   l'ECHANTILLON hors ligne, dont aucun uuid n'est gele : sans cette ligne
+    #   le site de test n'aurait aucune fiche et les bancs jugeraient du vide.
+    #   VEVE_GEL=1 fait choisir les fiches comme le fait le gel quotidien (rien
+    #   n'est ecrit : seul `gelerAdresses()` ecrit la table). Le mode strict
+    #   lui-meme est rejoue par `test:gel`, qui efface cette variable.
+    env:
+      VEVE_GEL: '1'
     # ═════════════════════════════════════════════════════════════════════════
     # ⏱️🔴🔴 LOT 226 — 25 MIN NE POUVAIT PAS CONTENIR CE JOB, ET C'EST NOUS QUI
     # PRODUISIONS LES `cancelled`, PAS GITHUB.
@@ -382,8 +391,11 @@ jobs:
           # MESURE, pas relu :
           #   node -e "console.log(require('./package.json').scripts.test.split(' && ').length)"
           #   → 46
-          [ "$n" -ge 46 ] || {
-            echo "ERREUR: la chaine est tombee a $n bancs (plancher 46)."
+          # 🧊 02/12/2026 — 46 → 56, DANS LE LOT QUI AJOUTE `test:gel`. Les 9
+          #   bancs ajoutes depuis le lot 183 n'avaient pas releve le plancher.
+          #   MESURE : node -e "…scripts.test.split(' && ').length" → 56
+          [ "$n" -ge 56 ] || {
+            echo "ERREUR: la chaine est tombee a $n bancs (plancher 56)."
             echo "Un banc retire de \`npm test\` disparait SANS RIEN CASSER :"
             echo "ce plancher est la seule chose qui s'en plaigne."
             exit 1
