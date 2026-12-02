@@ -111,6 +111,13 @@ publication:
   # par le Dockerfile). Ne jamais repasser a false : ce serait rendre a
   # nouveau flottantes les 1 200 URL deja publiees.
   adresses_gelees: true
+  # 🧊 02/12/2026 — GEL A LA PREMIERE PUBLICATION. Le build ne publie QUE des
+  # adresses deja dans slugs.json ; les nouvelles fiches sont choisies et
+  # gelees par la reconstruction quotidienne (lastmod-prix --geler), dans le
+  # meme commit que celui qui les publie. Une adresse ne peut donc plus
+  # paraitre puis bouger ou disparaitre avant d'etre gelee. Une adresse gelee
+  # sans page redirige (301) vers son set, sinon vers son rayon.
+  gel_a_la_publication: true
   min_price_points: 8      # relevés minimum AU TOTAL pour qu'une fiche mérite d'exister
 
   # ═══════════════════════════════════════════════════════════════════════

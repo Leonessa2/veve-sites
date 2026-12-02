@@ -1467,7 +1467,20 @@ async function construireDataset() {
   // que personne ne l'ait decide -- et c'est irreversible (ensemble collant).
   const quotas = quotasDuManifeste(pub);
   const dejaPublie = candidates.filter((c) => pinned[c.uuid]);
-  const nouvelles = candidates.filter((c) => !pinned[c.uuid]);
+  // 🧊 GEL A LA PREMIERE PUBLICATION (02/12/2026, `gel_a_la_publication`).
+  // Une fiche non gelee pouvait paraitre un jour, changer d'adresse le
+  // lendemain ou disparaitre avant le gel du dimanche (strobe-light-machine,
+  // daredevil-vol-1/227/common). Desormais le build NE PUBLIE QUE des
+  // adresses gelees : les nouvelles fiches ne sont choisies que quand on gele
+  // (VEVE_GEL=1 : la reconstruction quotidienne et freeze-slugs), et elles
+  // entrent dans slugs.json dans le MEME commit que celui qui les publie.
+  const GEL_STRICT = pub.gel_a_la_publication === true && process.env.VEVE_GEL !== '1';
+  const nouvellesToutes = candidates.filter((c) => !pinned[c.uuid]);
+  const nouvelles = GEL_STRICT ? [] : nouvellesToutes;
+  if (GEL_STRICT) {
+    console.log(`[adresses] gel a la publication : seules les ${dejaPublie.length} adresses gelees sont publiees`
+      + ` (${nouvellesToutes.length} candidate(s) attendent le prochain gel)`);
+  }
   const compte = (l) => l.reduce((o, c) => (o[c.type]++, o), { collectible: 0, comic: 0 });
   const acquis = compte(dejaPublie);
   const places = {};
@@ -1543,7 +1556,10 @@ async function construireDataset() {
   // L'attribution est DETERMINISTE et independante des donnees de prix : on
   // parcourt par uuid (immuable), jamais par classement. Sinon l'adresse
   // /item/batgirl/ change d'objet d'un jour a l'autre (constate en prod).
-  const seen = new Set();
+  // 🧊 Une adresse gelee reste RESERVEE a son objet, meme le jour ou il n'a
+  // plus de page : sinon une nouvelle fiche pourrait la reprendre, et
+  // l'adresse changerait d'objet (elle doit plutot rediriger, voir plus bas).
+  const seen = new Set(Object.values(pinned));
   const ordreStable = [...items].sort((a, b) => {
     const pa = pinned[a.uuid] ? 0 : 1;
     const pb = pinned[b.uuid] ? 0 : 1;
@@ -1742,6 +1758,33 @@ async function construireDataset() {
     }
   }
   for (const c of setsTous.values()) if (!c.items.length && c.alias.length) { aliasTombes += c.alias.length; c.alias = []; }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧊 ADRESSES GELEES SANS PAGE -> 301 VERS LEUR SET (02/12/2026)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Une adresse gelee a ete publiee, donc peut-etre indexee. Le jour ou sa
+  // fiche n'a plus de page (plus assez de releves, objet retire du
+  // catalogue), un 404 perdrait ce qu'elle a gagne. Elle redirige vers la
+  // page de son set si elle est servie (slug ou alias), sinon vers la racine
+  // de son rayon. La table est ecrite au build (`astro_gel301.mjs`) et lue
+  // par nginx. ⛔ Jamais vers une autre fiche : ce serait mentir sur l'objet.
+  const slugsServis = new Set();
+  for (const c of collections.values()) { slugsServis.add(c.slug); for (const a of (c.alias || [])) slugsServis.add(a); }
+  const avecPage = new Set(items.map((i) => i.uuid));
+  // ⚠️ Le set d'une piece se lit sur les SETS, pas sur `colSlug` : celui-ci
+  //   n'est pose que sur les fiches qui ont une page.
+  const setDe = new Map();
+  for (const c of setsTous.values()) for (const p of (c.pieces || [])) if (p.uuid) setDe.set(p.uuid, c.slug);
+  const gelSansPage = [];
+  for (const [uuid, chemin] of Object.entries(pinned)) {
+    if (avecPage.has(uuid)) continue;
+    const col = setDe.get(uuid);
+    const racine = String(chemin).split('/')[1] || '';
+    const cible = col && slugsServis.has(col) ? `/collection/${col}/` : `/${racine}/`;
+    gelSansPage.push({ uuid, chemin, cible });
+  }
+  console.log(`[adresses] adresses gelees sans page : ${gelSansPage.length}`
+    + ` (vers leur set : ${gelSansPage.filter((g) => g.cible.startsWith('/collection/')).length})`);
   console.log(`[sets] ${pieces.length} pièce(s) du catalogue dans ${setsTous.size} set(s), dont ${piecesSansPage} sans page`
     + ` · ${setsTous.size - collections.size} set(s) sans aucune page (classés, non servis)`
     + ` · anciennes adresses gardées en alias parce que leur aîné n'a pas de page : ${aliasMigres} · alias tombés : ${aliasTombes}`);
@@ -2402,7 +2445,7 @@ async function construireDataset() {
   console.log(`[rayon] ${rayon.length} ligne(s) de catalogue · ${rayon.filter((r) => r.path).length} cliquable(s) · ${aVenir.length} drop(s) a venir`);
 
   _ds = {
-    items, bySlug, collections, rarities, movers, cote,
+    items, bySlug, collections, rarities, movers, cote, gelSansPage,
     // ⭐ LOT 117 — voir le bloc « L'EMPREINTE DES PRIX » ci-dessus. Seul
     //   `engine/tools/lastmod-prix.mjs` les lit ; aucun gabarit n'y touche.
     empreinteCote, empreinteMarche,

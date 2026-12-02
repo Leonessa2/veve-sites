@@ -157,7 +157,11 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=3072
         run: |
           set -o pipefail
-          node engine/tools/lastmod-prix.mjs --site veveprice 2>&1 | tee entrepot.log
+          # 🧊 `--geler` (02/12/2026) : le build ne publie que des adresses
+          #   gelees (`gel_a_la_publication`). Les nouvelles fiches du jour sont
+          #   choisies et gelees ICI, dans la meme lecture de l'entrepot, et
+          #   slugs.json part dans le commit ci-dessous, celui que Coolify bâtit.
+          node engine/tools/lastmod-prix.mjs --site veveprice --geler 2>&1 | tee entrepot.log
 
       # ==================================================================
       # ⭐⭐ A3 — LE REPLI N-1 N'EST PLUS MUET  (29/07/2026)
@@ -182,6 +186,23 @@ jobs:
           sources=$(grep -o '\[entrepot\]\[REPLI-N-1\] [a-z]*' entrepot.log | awk '{print $2}' | sort -u | tr '\n' ' ')
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           msg="🟠 **VeVePrice** : l'entrepôt s'est replié sur la release **N-1** (${sources}).\\nLe site est reconstruit sur les données de la VEILLE — elles ne sont pas fausses, elles ont un jour de retard.\\nSi ça se reproduit demain, c'est la publication amont qui est cassée, pas le réseau.\\n${run_url}"
+          payload=$(printf '{"content":"%s"}' "$msg")
+          curl -sS -X POST -H 'Content-Type: application/json' -d "$payload" "${DISCORD_ALERTE_TECH_WEBHOOK}" || true
+        env:
+          DISCORD_ALERTE_TECH_WEBHOOK: ${{ secrets.DISCORD_ALERTE_TECH_WEBHOOK }}
+
+      # 🧊 Gel refuse (catalogue N-1, ou table vide) : le site est reconstruit
+      #   quand meme, sur les seules adresses DEJA gelees — aucune nouvelle
+      #   fiche ce jour-la, aucune adresse perdue. Mais ca se dit.
+      - name: Dire si le gel des adresses a ete refuse
+        if: always()
+        run: |
+          set -u
+          test -f entrepot.log || exit 0
+          ligne=$(grep -m1 '^\[gel\] REFUSE' entrepot.log) || exit 0
+          echo "$ligne"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          msg="🟠 **VeVePrice** : le gel des adresses du jour a été refusé.\\nAucune nouvelle fiche n'est publiée aujourd'hui ; les fiches déjà publiées gardent leur adresse.\\n${run_url}"
           payload=$(printf '{"content":"%s"}' "$msg")
           curl -sS -X POST -H 'Content-Type: application/json' -d "$payload" "${DISCORD_ALERTE_TECH_WEBHOOK}" || true
         env:
@@ -267,6 +288,9 @@ jobs:
           # 🫀 Le pouls suit le meme chemin, et pour la meme raison : sans commit,
           #    le Dockerfile bâtirait sur le constat d'avant.
           git add engine/data/pouls24.json || true
+          # 🧊 La table des adresses gelees : sans elle dans CE commit, le build
+          #    ne publierait pas les nouvelles fiches du jour.
+          git add sites/veveprice/slugs.json || true
           if git diff --cached --quiet; then
             echo "Journal des dates et pouls inchanges — rien a committer."
           else
