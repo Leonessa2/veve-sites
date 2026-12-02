@@ -35,6 +35,17 @@ on:
   # ⭐ Relancable a la main : le jour ou une purge rate, on ne veut pas avoir a
   #   fabriquer un commit vide pour la rejouer.
   workflow_dispatch:
+    # 🔴 02/12/2026 — LANCÉ PAR LE GEL DES ADRESSES. Un commit fait par le jeton
+    #   d'un workflow (le robot du gel) ne déclenche AUCUN autre workflow sur
+    #   `push` : Coolify déploie, mais rien ne purgeait (01/12, purge à la main).
+    #   Le gel lance donc cette purge lui-même, en donnant l'horodate de son
+    #   commit : on attend alors le nouveau build exactement comme pour un
+    #   dépôt. Vide (lancement à la main) : purge immédiate, comme avant.
+    inputs:
+      attendre_depuis:
+        description: "Horodate ISO du commit dont il faut attendre le build (vide = purge immédiate)"
+        required: false
+        default: ""
 
 # ⛔ SANS GROUPE DE CONCURRENCE, DEUX DEPOTS RAPPROCHES LANCENT DEUX ATTENTES DE
 #   15 MINUTES QUI SE TERMINENT EN MEME TEMPS ET PURGENT DEUX FOIS.
@@ -91,7 +102,7 @@ jobs:
       - name: Attendre que veveprice serve le nouveau build (/api/sante)
         id: attente
         env:
-          HORODATE_COMMIT: ${{ github.event.head_commit.timestamp }}
+          HORODATE_COMMIT: ${{ github.event.head_commit.timestamp || inputs.attendre_depuis }}
         # ══════════════════════════════════════════════════════════════════
         # 🔴🔴 01/12/2026 — DEUX PURGES DE SUITE AVANT LA BASCULE (S0, S1).
         # ══════════════════════════════════════════════════════════════════
@@ -120,7 +131,7 @@ jobs:
         #   simplement plus attendu.
         run: |
           set -u
-          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ -z "${HORODATE_COMMIT:-}" ]; then
             echo "Lancement MANUEL : aucun deploiement en vol, purge immediate."
             echo "delai_depasse=0" >> "$GITHUB_OUTPUT"
             exit 0
