@@ -158,6 +158,15 @@ verifie('le lanceur pose une table vide si elle manque, avant nginx -t',
   lanceur.includes('GEL301=/app/.reserve/gel-301.map') && lanceur.indexOf('GEL301=') < lanceur.indexOf('nginx -t'));
 const docker = readFileSync(join(RACINE, 'Dockerfile'), 'utf8');
 verifie('l\'image embarque .reserve', docker.includes('COPY --from=build /app/.reserve ./.reserve'));
+// 🔴 Le deploiement de e0faf78 est tombe la-dessus (02/12) : les bancs de
+//   l'image tournent sur l'echantillon, jamais gele.
+const etage = docker.slice(0, docker.indexOf('AS runtime'));
+const posVeveGel = etage.indexOf('ENV VEVE_GEL=1');
+const premierBanc = etage.search(/^RUN .*WAREHOUSE_OFFLINE=1/m);
+verifie('l\'image fait choisir les fiches a ses bancs hors ligne (ENV VEVE_GEL=1 avant le premier)',
+  posVeveGel > -1 && premierBanc > -1 && posVeveGel < premierBanc);
+const ligneBuild = etage.split('\n').find((l) => /^RUN .*npm run build/.test(l)) || '';
+verifie('le vrai build de l\'image reste strict (VEVE_GEL=0 sur sa ligne)', /VEVE_GEL=0 [^&;]*npm run build/.test(ligneBuild), ligneBuild.slice(0, 120));
 const quotidien = readFileSync(join(RACINE, '.github', 'workflows', 'rebuild-daily.yml'), 'utf8');
 verifie('la reconstruction quotidienne gele', quotidien.includes('lastmod-prix.mjs --site veveprice --geler'));
 verifie('la table part dans le commit du jour', quotidien.includes('git add sites/veveprice/slugs.json'));
