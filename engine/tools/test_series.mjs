@@ -982,7 +982,10 @@ console.log('\n8. les modules déclarés par le gabarit sont-ils émis dans la p
           verifie(`le module « ${nom} » existe`, false, `🔴 ${f} absent`);
           continue;
         }
-        const emp = createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 12);
+        // 🔒 05/12/2026 — le module est servi SANS commentaires : l'empreinte
+        //   est celle du texte servi, passé par la même fonction que le build.
+        const { jsSansCommentaires } = await import('../lib/sans_commentaires.mjs');
+        const emp = createHash('sha256').update(jsSansCommentaires(readFileSync(f, 'utf8'))).digest('hex').slice(0, 12);
         const href = `/socle-${emp}.js`;
         verifie(`🎯 « ${nom} » est ÉMIS par la page servie (${href})`,
           html.indexOf(href) !== -1,

@@ -1101,7 +1101,8 @@ if (leve) fin(1);
 {
   const { createHash } = await import('node:crypto');
   const empreinte = createHash('sha256')
-    .update(readFileSync(GABARIT_TUILE, 'utf8')).digest('hex').slice(0, 12);
+    // 🔒 05/12/2026 — le texte SERVI est sans commentaires : même fonction que le build.
+    .update((await import('../lib/sans_commentaires.mjs')).jsSansCommentaires(readFileSync(GABARIT_TUILE, 'utf8'))).digest('hex').slice(0, 12);
   const charge = html.includes(`src="/socle-${empreinte}.js"`);
   verifie('⛔ la page servie CHARGE CE `tuile.js`-ci (le banc, lui, le joue à la main)',
     charge, charge ? `<script src="/socle-${empreinte}.js"> — l'empreinte du fichier du dépôt`

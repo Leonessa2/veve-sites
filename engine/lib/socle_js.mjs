@@ -45,6 +45,7 @@
 // ⭐ La maison avait déjà la bonne forme, deux fois. On la suit.
 
 import { createHash } from 'node:crypto';
+import { jsSansCommentaires } from './sans_commentaires.mjs';
 import { acces } from './access.mjs';
 import { coteFermee } from './cote.mjs';
 import { langueUiDansEntete } from './i18n.mjs';
@@ -204,7 +205,9 @@ export function socleJs() {
   // appel de fonction — `(function(){})()(function(){})()` — et lèvent
   // « is not a function » à la première ligne, en emportant tout le socle.
   // ⭐ Le `\n` protège en plus des `//` de fin de fichier.
-  const js = morceaux.join(';\n');
+  // 🔒 05/12/2026 — servi SANS commentaires (sans_commentaires.mjs), avant
+  //   l'empreinte.
+  const js = jsSansCommentaires(morceaux.join(';\n'), 'socle');
 
   // ⭐⭐ L'EMPREINTE EST DANS LE NOM, ET C'EST OBLIGATOIRE — même raison qu'au
   // lot 105, mesurée sur le même nginx : tout `.js` est servi en
@@ -256,7 +259,7 @@ export function moduleJs(nom) {
       + `Modules disponibles : ${dispo.join(', ') || '(aucun)'}. `
       + `Créer src/socle/modules/${nom}.js, ou corriger l'appel.`);
   }
-  const js = modules[cle];
+  const js = jsSansCommentaires(modules[cle], `module ${nom}`);
   const empreinte = createHash('sha256').update(js).digest('hex').slice(0, 12);
   const v = { empreinte, nom: `socle-${empreinte}.js`, href: `/socle-${empreinte}.js`, js, octets: Buffer.byteLength(js) };
   cacheModules.set(nom, v);

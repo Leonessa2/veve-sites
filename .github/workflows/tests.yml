@@ -394,8 +394,9 @@ jobs:
           # 🧊 02/12/2026 — 46 → 56, DANS LE LOT QUI AJOUTE `test:gel`. Les 9
           #   bancs ajoutes depuis le lot 183 n'avaient pas releve le plancher.
           #   MESURE : node -e "…scripts.test.split(' && ').length" → 56
-          [ "$n" -ge 56 ] || {
-            echo "ERREUR: la chaine est tombee a $n bancs (plancher 56)."
+          # 🔒 05/12/2026 — 56 → 57 avec `test:mots-internes`.
+          [ "$n" -ge 57 ] || {
+            echo "ERREUR: la chaine est tombee a $n bancs (plancher 57)."
             echo "Un banc retire de \`npm test\` disparait SANS RIEN CASSER :"
             echo "ce plancher est la seule chose qui s'en plaigne."
             exit 1
