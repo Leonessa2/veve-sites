@@ -34,6 +34,7 @@
 // sans la moindre erreur au build.
 
 import { createHash } from 'node:crypto';
+import { cssSansCommentaires } from './sans_commentaires.mjs';
 import { manifest, SITE } from './manifest.mjs';
 
 const themeFiles = import.meta.glob('../../themes/*/theme.css', { query: '?raw', import: 'default', eager: true });
@@ -140,7 +141,9 @@ export function feuilleTheme() {
 
   // 🔴 L'ORDRE EST LE MÊME QU'EN LIGNE, AU CARACTÈRE PRÈS : fontes, variables,
   // thème, socle. La cascade ne se relit pas — elle se conserve.
-  const css = fontFace + vars + themeFiles[cle] + SOCLE;
+  // 🔒 05/12/2026 — servie SANS commentaires (sans_commentaires.mjs), avant
+  //   l'empreinte.
+  const css = cssSansCommentaires(fontFace + vars + themeFiles[cle] + SOCLE, 'theme');
 
   // ⭐⭐ L'EMPREINTE EST DANS LE NOM, ET C'EST OBLIGATOIRE. nginx sert déjà tout
   // `.css` en `public, max-age=2592000, immutable`. Sur un nom FIXE, cette
