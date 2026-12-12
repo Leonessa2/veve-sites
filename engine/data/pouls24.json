@@ -1,24 +1,24 @@
 {
   "_lisezMoi": "LE POULS 24 H, CALCULÉ. Ce fichier n'est plus recopié à la main : `engine/tools/preparer_pouls.mjs` le régénère depuis la release `chain-archive-daily` de Leonessa2/scrapeur-veve, le catalogue et `burns_daily.csv`. ⛔ Ne pas l'éditer : relancer l'outil.",
-  "mesureLe": "2026-12-11T00:38:57.566Z",
-  "mesurePar": "https://github.com/Leonessa2/scrapeur-veve/releases/download/chain-archive-daily/transfers_daily_2026-12-09.csv.gz",
+  "mesureLe": "2026-12-12T00:30:24.601Z",
+  "mesurePar": "https://github.com/Leonessa2/scrapeur-veve/releases/download/chain-archive-daily/transfers_daily_2026-12-10.csv.gz",
   "fenetre": {
-    "debutUtc": "2026-12-09T07:00:00Z",
-    "finUtc": "2026-12-10T06:57:30Z",
-    "jourVeve": "2026-12-09",
+    "debutUtc": "2026-12-10T07:00:00Z",
+    "finUtc": "2026-12-11T06:57:30Z",
+    "jourVeve": "2026-12-10",
     "horloge": "UTC-7",
     "_note": "Un fichier `transfers_daily_<J>` couvre exactement la JOURNEE PACIFIQUE J : premier horodatage 07:00:00Z le jour J, dernier 06:57:30Z le lendemain. C'est pourquoi l'etiquette dit le jour VeVe ET son decalage, jamais un jour UTC seul."
   },
-  "transferts": 6783,
+  "transferts": 13272,
   "wallets": {
-    "actifs": 946,
+    "actifs": 1571,
     "_definition": "a envoyé OU reçu — l'union, jamais la somme. ⛔ L'adresse nulle est EXCLUE : c'est le contrat qui frappe, pas un porteur."
   },
-  "mints": 723,
+  "mints": 1450,
   "revenue": {
-    "usd": 6457.72,
-    "mints": 723,
-    "mintsChiffres": 723,
+    "usd": 10791.88,
+    "mints": 1450,
+    "mintsChiffres": 1450,
     "_definition": "REVENUE 24 H = LE SUPPLY AU DROP VENDUE (arbitrage Preda, 08/09/2026) : la somme des `store_price` des pièces FRAPPÉES dans la journée. ⚠️ `mintsChiffres` dit sur combien de mints la somme porte — une pièce trop neuve pour le catalogue publié n'a pas encore de prix."
   },
   "omiBrules": null
