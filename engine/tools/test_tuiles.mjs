@@ -345,7 +345,10 @@ verifie('⛔ le serveur ne rend AUCUNE tuile — la seconde copie de la liste a 
 // le sprite ferait bondir le total de 54 112 à ~250 000 o et rougir la ligne —
 // un banc qui n'aurait gardé que la première serait aveugle à une prolifération
 // de références.
-const estReference = (s) => /<svg[^>]*>\s*<use[^>]*\/?>\s*<\/svg>/.test(s);
+// 🔴 21/12/2026 — `<use …></use>` AUSSI : c'est ainsi qu'Astro écrit le losange des
+//   pièces sans image. Avec plus de 12 lignes sans image, cette référence de 65 o
+//   était prise pour une géométrie recopiée, et le déploiement serait tombé.
+const estReference = (s) => /<svg[^>]*>\s*<use[^>]*>\s*(?:<\/use>)?\s*<\/svg>/.test(s);
 // ⚠️ LES SPARKLINES SORTENT DE CETTE RÈGLE-CI, ET UNIQUEMENT DE CELLE-CI.
 // Mesuré : 35 pièces partagent le MÊME tracé plat (`M0,24 L25,24 L50,24…`) —
 // ce n'est pas un gabarit qui se recopie, c'est la DONNÉE qui se ressemble.
@@ -478,7 +481,19 @@ console.log('\n2 ter. la colonne « couverture » arrive-t-elle jusqu\'à la pag
   // ⛔ LE TÉMOIN INVERSE, sinon les trois lignes ci-dessus seraient vraies sur
   //   une page vide : on vérifie que la première cellule porte VRAIMENT une
   //   adresse d'image, pas une balise creuse.
+  // 🔴 21/12/2026 — LES LIGNES DU JOUR PEUVENT N'AVOIR AUCUNE IMAGE (532 pièces
+  //   cotées sans image ce jour ; le Market commence par les sorties récentes).
+  //   ⇒ On demande à la PROJECTION combien d'images la page doit montrer : zéro
+  //   attendu = sans objet ; des images attendues et absentes = rouge, toujours.
+  const projImg = JSON.parse(readFileSync(join(ROOT, '.reserve', 'marche.json'), 'utf8'));
+  const attenduImg = (projImg.marche || []).filter((i) => !i.floorEcarte)
+    .slice(0, lignes).filter((i) => i.image).length;
+  verifie('…et autant d\'images que la projection en donne à ces lignes',
+    avecImg === attenduImg, `${avecImg} servie(s) · ${attenduImg} attendue(s)`);
   const premiere = tds.find((t) => t.includes('vign__i'));
+  if (attenduImg === 0) {
+    console.log('  ⏸️  sans objet — aucune des pièces servies n\'a d\'image dans les données du jour');
+  } else
   verifie('⛔ la première image porte une adresse, pas un attribut creux',
     !!premiere && /src="https?:\/\/[^"]{10,}"/.test(premiere),
     premiere ? premiere.replace(/\s+/g, ' ').slice(0, 120) : '🔴 aucune image parmi les lignes servies');
@@ -1650,6 +1665,13 @@ console.log('\n7. le tri remplace le tableau au lieu de recharger la page (lot I
 
     const avantPremier = (document.querySelector('#vue-tbl tbody tr') || {}).dataset;
     const avantN = avantPremier ? avantPremier.n : null;
+    // 🔴 21/12/2026 — L'IDENTITÉ D'UNE LIGNE EST SON ADRESSE, PAS SON NOM : 7 244
+    //   pièces cotées sur 10 476 partagent leur nom avec une autre (les raretés
+    //   d'un même comic). La première et la dernière ligne portant le même nom, ce
+    //   contrôle rougissait alors que le tableau avait bien été remplacé.
+    const adresseDe = (tr) => (tr && tr.querySelector('a.tbl-obj') || { getAttribute: () => null }).getAttribute('href');
+    const lignesAvant = [...document.querySelectorAll('#vue-tbl tbody tr')];
+    const attenduA = adresseDe(lignesAvant[lignesAvant.length - 1]);
     const appelsAvant = trafic.appels;
     trafic.reponse = page2; trafic.ok = true;
 
@@ -1668,7 +1690,8 @@ console.log('\n7. le tri remplace le tableau au lieu de recharger la page (lot I
     const apres = [...document.querySelectorAll('#vue-tbl tbody tr')];
     const apresN = apres.length ? apres[0].dataset.n : null;
     verifie('c) le CORPS du tableau est remplacé par celui de la réponse',
-      apres.length === trs.length && apresN !== avantN,
+      apres.length === trs.length && !!attenduA && adresseDe(apres[0]) === attenduA
+        && (lignesAvant.length < 2 || adresseDe(lignesAvant[0]) !== attenduA),
       `${apres.length} ligne(s) · première « ${apresN} » (elle était « ${avantN} »)`);
 
     verifie('…et l\'EN-TÊTE aussi : `aria-sort` vient de la réponse',
@@ -1787,6 +1810,10 @@ console.log('\n8. la couverture et les extrêmes, dans le tableau (lot I ① ⑤
   const aH = Number((balise.match(/\sheight="(\d+)"/) || [])[1]);
   const cssW = Number(larg.replace('px', ''));
   const cssH = Number(((regle.match(/height\s*:\s*([\d.]+)px/) || [])[1] || 0));
+  // (l'absence d'image là où la projection en donne est jugée au § 2 ter)
+  if (!balise) {
+    console.log('  ⏸️  sans objet — aucune image parmi les lignes servies (voir § 2 ter)');
+  } else
   verifie('…et les attributs `width`/`height` disent EXACTEMENT ce que le CSS dessine',
     !!balise && aW === cssW && aH === cssH,
     balise ? `balise ${aW}×${aH} · feuille ${cssW}×${cssH}` : '🔴 aucune `<img class="vign__i">` servie');
