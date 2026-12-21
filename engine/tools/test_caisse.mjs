@@ -180,6 +180,11 @@ const neuf = (adresse) => {
   const t2 = Date.now();
   etatDeLaCaisse();
   dire(Date.now() - t2 < SEUIL_IMMEDIAT_MS, '④ ...et le suivant non plus, pendant que la mesure court');
+  // 🔴 21/12/2026 — ON LAISSE FINIR CETTE MESURE. Encore en vol au début du ⑤,
+  //   elle écrivait « delai » à la place de la première mesure du ⑤, dont la
+  //   propre réponse débordait alors sur le scénario « http ». Le 19/12, sur le
+  //   serveur chargé, un déploiement est tombé sur « cause http, lue : delai ».
+  await attendre(() => etatDeLaCaisse().joignable !== null);
 }
 
 // ─── ⑤ TROIS PANNES, TROIS CAUSES DISTINCTES ───────────────────────────────
@@ -194,6 +199,9 @@ const neuf = (adresse) => {
   ]) {
     neuf(ADRESSE_ESSAI);
     scenario = scen;
+    // Le délai court ne sert qu'au noeud muet : ailleurs, une machine lente ne
+    //   doit pas transformer une vraie réponse en « delai ».
+    process.env.CAISSE_DELAI_MS = scen === 'lent' ? '400' : '4000';
     etatDeLaCaisse();
     await attendre(() => etatDeLaCaisse().joignable !== null);
     const e = etatDeLaCaisse();
@@ -205,6 +213,7 @@ const neuf = (adresse) => {
     //   trancher. *Inconnu n'est pas zéro.*
     dire(e.bloc === null, `⑤ ...et le bloc reste null, jamais 0 (${quoi})`, `lu : ${e.bloc}`);
   }
+  process.env.CAISSE_DELAI_MS = '400';
 }
 
 // ─── ⑥ LE CACHE TIENT : LA SONDE NE MARTÈLE PAS LE NOEUD ───────────────────

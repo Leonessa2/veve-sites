@@ -1274,8 +1274,20 @@ console.log('\n5. la tuile porte-t-elle ses morceaux là où ils tiennent ?');
     //   dans le tableau, où la place est large, et l'aurait retirée de la
     //   tuile, qui est deux fois plus étroite. Un contrôle de source n'aurait
     //   rien vu : les deux lignes du gabarit sont justes séparément.
-    const tS = bas && bas.querySelector('.tuile__s');
+    // 🔴 21/12/2026 — ON NE PREND PLUS LA PREMIÈRE TUILE. Depuis le lot 212, une
+    //   ligne dont la série répète le nom (`serieUtile`) n'a PAS de seconde
+    //   ligne, donc pas d'infobulle à transporter. Le 08/12, « Infinity Gauntlet
+    //   Vol. 1 #1 (1991) » est passée en tête du Market : ce contrôle a rougi
+    //   sans défaut et bloqué tous les déploiements pendant deux semaines.
+    //   ⇒ On juge la première ligne qui A une série, et SA tuile (même rang).
+    const rangS = lignesDom.findIndex((l) => l.querySelector('.tbl-obj__s'));
+    const ligneS = rangS >= 0 ? lignesDom[rangS] : null;
+    const tuileS = rangS >= 0 ? document.querySelectorAll('#vue-tui .tuile')[rangS] : null;
+    const tS = tuileS && tuileS.querySelector('.tuile__b .tuile__s');
     const tN = t.querySelector('.tuile__n');
+    if (!ligneS) {
+      console.log('  ⏸️  sans objet — aucune des lignes servies ne porte de seconde ligne (série ou mention)');
+    } else
     verifie('…et son infobulle a suivi jusqu\'à la tuile (point `ag`)',
       !!tS && (tS.getAttribute('title') || '').length > 0,
       tS && tS.getAttribute('title')
@@ -1293,7 +1305,7 @@ console.log('\n5. la tuile porte-t-elle ses morceaux là où ils tiennent ?');
     //   calcule pas. *On ne mesure pas une coupe visuelle dans un DOM sans
     //   moteur de rendu — on mesure ce qui la rend RÉPARABLE.*
     if (tS && tS.getAttribute('title')) {
-      const src = document.querySelector('.tbl-obj__s');
+      const src = ligneS.querySelector('.tbl-obj__s');
       verifie('…et ce `title` porte bien le texte ENTIER de la source',
         !!src && tS.getAttribute('title') === (src.getAttribute('title') || ''),
         src ? 'la tuile dit exactement ce que la ligne sait'
