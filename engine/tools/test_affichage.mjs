@@ -240,16 +240,29 @@ if (!existsSync(dossierClient)) {
       // ⭐ Le détail ne dit le remède QU'EN CAS D'ÉCART : une explication
       //   d'échec imprimée à côté d'un ✅ apprend à ne plus lire les détails.
       const vignettes = (html.match(/class="avenir__v"/g) || []).length;
-      verifie('les cartes « à venir » portent un visuel', vignettes > 0,
-        vignettes > 0 ? `${vignettes} vignette(s)`
-          : 'aucune : `rayonDe()` a-t-il toujours `image` dans sa liste blanche ?');
+      // 🔴 21/12/2026 — ZÉRO VIGNETTE N'EST PAS UN DÉFAUT EN SOI. Les drops « à
+      //   venir » sont une poignée (3 ce jour), et VeVe publie des pièces sans
+      //   image (532 cotées ce jour). `AVenir.astro` les rend alors sans visuel,
+      //   exprès. ⇒ La donnée du jour ne juge plus ; le CÂBLAGE, si : l'émetteur
+      //   ici, la liste blanche de `rayonDe()` et la reprise d'image juste après.
+      if (vignettes > 0) {
+        verifie('les cartes « à venir » portent un visuel', true, `${vignettes} vignette(s)`);
+      } else {
+        console.log('  ⏸️  sans objet — aucun des drops à venir de ces données n\'a d\'image.'
+          + ' Le câblage est jugé sur la source, juste après.');
+      }
     }
   }
   // 🔴 LE CONTRÔLE QUI COMPTE VRAIMENT ICI : le champ a-t-il survécu au trajet ?
   //    `image` traverse `catalogue.csv` → `rayonDe()` → `ds.aVenir` → gabarit.
   //    Trois relais, dont un est une liste blanche qu'un lot futur peut
   //    resserrer sans y penser.
+  const avenirSrc = lire('src/components/AVenir.astro').replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
+  verifie('`AVenir.astro` émet le visuel dès que le drop en a un',
+    /\{d\.image && <img class="avenir__v" src=\{d\.image\}/.test(avenirSrc));
   const rayonSrc = lire('engine/lib/dataset.mjs');
+  verifie('…et un drop groupé garde la première image de ses pièces',
+    /if \(!g\.image && r\.image\) g\.image = r\.image;/.test(rayonSrc));
   const bloc = rayonSrc.slice(rayonSrc.indexOf('const rayonDe = (c) => ({'),
                               rayonSrc.indexOf('const rayon = cat.map(rayonDe);'));
   verifie('`rayonDe()` nomme toujours `image` dans sa liste blanche',

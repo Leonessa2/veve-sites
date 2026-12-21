@@ -240,7 +240,7 @@ let nVarNoeud = 0, nVarAff = 0, nVarPost = 0, nVarAbs = 0, nVarMuet = 0, nVarTex
 let nVeveNoeud = 0, nVeveMuet = 0, nVeveDate = 0, nVeveTexte = 0;
 let nStackrDate = 0, nLegende = 0, nLegendeMuette = 0, nContradiction = 0, nOrphelin = 0;
 let nPiedCouvert = 0, nPiedDepasse = 0, nSansAucunMur = 0;
-let nVeveSeul = 0, nStackrSeul = 0, nLesDeux = 0;
+let nVeveSeul = 0, nStackrSeul = 0, nLesDeux = 0, nVevePlusFrais = 0;
 const exVarMuet = [], exVarIncoherent = [];
 const exVeveMuet = [], exContradiction = [], exOrphelin = [], exPiedDepasse = [];
 const datesFiches = new Set();
@@ -290,6 +290,8 @@ const MAX_EX = 5;
     // ⭐⭐⭐ Deux nœuds qu'un seul fait decide ne se contredisent jamais — un
     // banc qui n'observe que leur accord fabrique sa propre condition.
     // → [[regle-banc-fabrique-la-condition]]
+    // Dates ISO : la comparaison de chaînes est l'ordre du calendrier.
+    if (veve && (!stackr || veve > stackr)) nVevePlusFrais++;
     if (veve && !stackr) nVeveSeul++;
     else if (stackr && !veve) nStackrSeul++;
     else if (veve && stackr) nLesDeux++;
@@ -669,11 +671,18 @@ dit(nVeveNoeud + nVeveMuet === nFiches,
 // banc sur une dispersion de 21 pieces, que la couverture StackR peut faire
 // tomber a zero sans qu'aucun code ne bouge — un rouge sur du code sain.
 // `nStackrSeul` est donc AFFICHE, pas juge. → [[regle-banc-cale-sur-la-dispersion]]
-dit(nVeveDate === 0 || nVeveSeul > 0,
+// 🔴 21/12/2026 — `nVeveSeul` ETAIT LUI AUSSI UNE DISPERSION, ET IL N'EN RESTAIT
+//   QU'UNE : 280 fiches VeVe-sans-StackR le 13/08, **1** le 21/12. La rotation
+//   StackR finit de couvrir le catalogue ; a zero, ce controle aurait bloque
+//   tous les deploiements sur un site sain. ⇒ On juge ce que le melange (M8)
+//   rend IMPOSSIBLE : si les releves VeVe tombent aussi dans le mur StackR, la
+//   date StackR est toujours >= a celle de VeVe. Une seule fiche ou VeVe est
+//   STRICTEMENT plus frais (ou seul) prouve deux sources. Mesure : 5 390.
+dit(nVeveDate === 0 || nVevePlusFrais > 0,
   nVeveDate === 0 ? 'SANS OBJET : aucune date VeVe a departager'
-    : `${nVeveSeul} fiche(s) observees par VeVe et PAS par StackR — les deux murs ont deux sources`,
-  nVeveSeul > 0 ? null
-    : 'AUCUNE : toute piece datee par VeVe l\'est aussi par StackR. Un seul fait nourrit'
+    : `${nVevePlusFrais} fiche(s) ou VeVe est plus frais que StackR (ou seul) — les deux murs ont deux sources`,
+  nVevePlusFrais > 0 ? null
+    : 'AUCUNE : la date StackR n\'est jamais plus vieille que celle de VeVe. Un seul fait nourrit'
       + '\n        les deux murs — `indexerReleves` melange les sources, ou le gabarit copie'
       + '\n        une date d\'un mur a l\'autre. ⛔ Les deux murs redeviennent d\'accord PAR'
       + '\n        CONSTRUCTION, et le controle ci-dessus ne peut plus rien departager.');

@@ -298,7 +298,7 @@ if (proposees.length === 0) {
       }
     }
     verifie(`le nom que l'index dépose est celui que le SERVEUR affiche (${avantBatir} cartes témoins)`,
-      !ecartNom && coupesVues > 0,
+      !ecartNom,
       ecartNom ? `🔴 ${ecartNom} — le pilote écrirait un autre texte que le serveur`
         : `${avantBatir} carte(s) comparées, dont ${coupesVues} au nom coupé`);
     verifie('…et les vignettes que l\'index dépose sont celles que le SERVEUR rend',
@@ -307,6 +307,8 @@ if (proposees.length === 0) {
         : `${avantBatir} pile(s) comparées, adresse par adresse`);
     // ⛔ ET LE TÉMOIN QUI REND CES DEUX CONTRÔLES ATTEIGNABLES : sans une seule
     // carte au nom coupé parmi les 60, le premier ne regarderait que des noms
+    // (21/12/2026 : dit ici, plus exigé au-dessus — les sets du jour peuvent
+    //  tous avoir un nom court, et ce n'est pas un défaut.)
     // entiers et resterait vert quoi qu'il arrive.
     if (!coupesVues) {
       indecis('la coupe des noms', 'aucune des 60 cartes témoins n\'a un nom coupé — rien à comparer');
@@ -921,7 +923,10 @@ console.log('\n6. la série des comics entre-t-elle NUE, sans emporter les colle
           `${vis.length} visible(s) sur ${cartes().length} carte(s)`);
         // ③ 🔴 AUCUN PRIX N'EST DESCENDU
         const texte = dom.document.body.innerHTML;
-        const fuites = PIEGES.filter((n) => texte.indexOf(String(n)) !== -1);
+        // 🔴 21/12/2026 — UN NOMBRE ENTIER, PAS SIX CHIFFRES DANS UN UUID. Les
+        //   3 371 cartes portent des adresses d'images en hexadécimal : l'un de
+        //   ces nombres finira par s'y trouver, au hasard d'un nouveau set.
+        const fuites = PIEGES.filter((n) => new RegExp(`(?<![0-9a-f])${n}(?![0-9a-f])`).test(texte));
         verifie('🎯 §M AUCUN chiffre du classement n\'entre dans le DOM public',
           fuites.length === 0,
           fuites.length === 0 ? 'coût et ratios restés au serveur ; seul le rang a traversé'

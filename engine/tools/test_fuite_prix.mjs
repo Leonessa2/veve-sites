@@ -159,6 +159,31 @@ const formes = (v) => {
   return [...out];
 };
 
+// 🔴 21/12/2026 — UN MONTANT N'EST PAS UN MORCEAU DE NOM D'IMAGE. Le CDN colle
+//   deux identifiants hexadecimaux par un point (`…af490.09bc94bb-….jpeg`), et
+//   « 490.09 » s'y lit tel quel. Mesure ce jour : 5 pieces ont un montant qui
+//   existe ainsi dans `dist/` ; que l'une d'elles entre parmi les temoins, et le
+//   banc annoncait une FUITE DE PRIX sur un site sain. ⇒ Un montant PRECEDE d'un
+//   caractere hexadecimal (0-9, a-f) n'en est pas un : c'est la fin d'un uuid.
+//   ⛔ On n'exclut RIEN d'autre : `[1,627.95]`, `>627.95<`, `$627.95`, et le
+//   montant non arrondi `627.9512` mordent toujours.
+const COLLE = /[0-9a-f]/;
+const contientMontant = (texte, forme) => {
+  for (let i = texte.indexOf(forme); i !== -1; i = texte.indexOf(forme, i + 1)) {
+    if (!COLLE.test(texte[i - 1] || ' ')) return true;
+  }
+  return false;
+};
+{
+  // L'instrument s'eprouve dans les DEUX sens, a chaque execution.
+  const doit = ['<b>490.09</b>', '"floor":490.09,', '[1,490.09]', '$490.09 ', ':490.0912}', 'af490.09bc puis 490.09'];
+  const neDoitPas = ['e8eb34d7-ab33-a74cd02af490.09bc94bb-0340.jpeg', '-8b0e-0237d1490.09f68996'];
+  const rates = [...doit.filter((x) => !contientMontant(x, '490.09')),
+    ...neDoitPas.filter((x) => contientMontant(x, '490.09'))];
+  dit(rates.length === 0, 'le chercheur de montants voit un prix et ignore un nom d\'image',
+    rates.length === 0 ? null : `mal juge(s) : ${rates.join(' · ')}`);
+}
+
 // ⭐ 60 temoins : une fuite de page ne fuit jamais UN prix, elle en fuit deux
 // cents. Un seul retrouve suffit a la dire. Borner le nombre de temoins borne
 // le cout du produit croise (temoins x pages) sans rien couter a la detection.
@@ -282,7 +307,7 @@ const MAX_EX = 5;
     // manque » — et un oubli dans ROUTES_COMPTE ne produit AUCUN run rouge.
     if (exFuite.length < MAX_EX) {
       for (const [forme, uuid] of temoins) {
-        if (texte.includes(forme)) {
+        if (contientMontant(texte, forme)) {
           exFuite.push(`${p.slice(RACINE.length)} porte « ${forme} » (${uuid.slice(0, 8)})`);
           break;
         }

@@ -691,7 +691,10 @@ console.log('\n8. la sélection serveur (marche_selection.mjs) ?');
     //    accident ; un `(i.tirage || 0) < min` l'aurait jetée. L'un des deux est
     //    juste pour la mauvaise raison, l'autre est faux — seule une fiche
     //    RÉELLEMENT sans tirage tranche.
-    const sansTirage = pop.filter((i) => !i.tirage).length;
+    // 🔴 21/12/2026 — SUR LE CORPUS QUE LA PAGE MONTRE (même correction que le ⑤ au
+    //   lot 193) : la page retire d'abord les planchers écartés. Une seule fiche
+    //   à la fois sans tirage ET écartée faisait rougir ce contrôle sans défaut.
+    const sansTirage = pop.filter((i) => !i.tirage && !i.floorEcarte).length;
     if (!sansTirage) {
       indecis('les bornes face à l\'inconnu', 'aucune fiche sans tirage dans ce corpus');
     } else {
