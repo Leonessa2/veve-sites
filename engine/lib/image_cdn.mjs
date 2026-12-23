@@ -305,6 +305,30 @@ export function imageCarte(url) {
 }
 
 /**
+ * 🖼️ LE DÉCOR DES BOÎTES DE L'ACCUEIL (23/12/2026).
+ *
+ * 📏 La boîte mesure 164 px sur mobile (375 px, dpr 2), mais 277 à 706 px sur
+ * tablette et PC : la vignette ne couvre QUE le mobile. ⇒ Deux sources, que le
+ * gabarit départage par `<source media>` : la vignette sous 480 px, la grande
+ * mieux compressée au-dessus. ⛔ Pas de descripteur `x` (renversement ③).
+ *
+ * @returns {{mobile:string|null, src:string, repli:string|null}}
+ */
+export const DECOR_MOBILE = '(max-width: 480px)';
+export function imageDecor(url) {
+  const grande = grandeImage(url);
+  const carte = imageCarte(url);
+  return { mobile: carte.src !== grande.src ? carte.src : null, src: grande.src, repli: grande.repli };
+}
+
+/** Le repli du décor : la `<source>` d'abord, puis l'original, puis la boîte
+ *  plate. ⛔ Chaque saut RETIRE ce qui vient d'échouer : pas de boucle. */
+export const ONERROR_DECOR =
+  "var s=this.parentNode.querySelector('source');if(s){s.remove();return}" +
+  "if(this.dataset.repli){this.src=this.dataset.repli;this.removeAttribute('data-repli');return}" +
+  "this.closest('.boite__viz').remove()";
+
+/**
  * ⭐⭐ LE GESTIONNAIRE, ÉCRIT UNE FOIS ET PARTAGÉ.
  *
  * Il enchaîne DEUX étapes, et l'ordre compte : d'abord retomber sur l'original

@@ -40,6 +40,7 @@ import { t, numberLocale, localize } from '../../engine/lib/i18n.mjs';
 //   budget d'une autre carte, c'est hériter de SA largeur — et celle-ci a
 //   changé. `BUDGETS.avenir` est déclaré à côté des trois autres, pas ici.
 import { nomAvenir } from '../../engine/lib/vignette.mjs';
+import { imageCarte, ONERROR_REPLI } from '../../engine/lib/image_cdn.mjs';
 
 const { lang, rayon = null } = Astro.props;
 const ds = await dataset();
@@ -71,6 +72,9 @@ const jour = (iso) => new Date(`${iso}T00:00:00Z`)
       //    bloc inerte. Et pas de `href="#"`, qui casse le retour arrière.
       const Boite = d.path ? 'a' : 'div';
       const titre = nomAvenir(d.titre || d.name);
+      // 23/12/2026 — dessinée à 76 px. ⛔ `imageCarte` et pas `sourcesImage` : la
+      //   vignette d'un collectible à venir n'existe pas encore (403, 2 sur 2).
+      const visuel = imageCarte(d.image);
       // ⭐ L'ÉTIQUETTE NOMME LE RAYON, PAS LA PIÈCE — et c'est pour ça qu'elle
       //   réemploie `rayon.comics` / `rayon.collectibles` au lieu d'ouvrir
       //   deux clés au singulier dans CINQ fichiers de langue. Sur l'accueil
@@ -90,8 +94,8 @@ const jour = (iso) => new Date(`${iso}T00:00:00Z`)
               « visuel à venir » sur une carte qui annonce justement quelque
               chose « à venir » dirait deux attentes avec le même dessin. */}
           {/* 🔴 LOT ALT (SEO) — le visuel porte le nom du drop. */}
-          {d.image && <img class="avenir__v" src={d.image} alt={titre}
-                           aria-hidden="true" loading="lazy" decoding="async" />}
+          {d.image && <img class="avenir__v" src={visuel.src} data-repli={visuel.repli} alt={titre.complet}
+                           aria-hidden="true" loading="lazy" decoding="async" onerror={ONERROR_REPLI} />}
           {/* 🔴 LOT 158 — UN BLOC DE TEXTE, PARCE QUE LA CARTE A DEUX COLONNES.
               La pilule empilait cinq `<span>` sur une seule ligne ; la bande
               met le visuel à gauche et TOUT le texte à droite. Sans ce
