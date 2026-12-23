@@ -144,7 +144,7 @@
   "desc.itemShort": "{name}{series}: Seltenheit, Auflage und Bodenpreis-Tracking auf {brand}.",
   "desc.itemPlus": "{name}{series}: Seltenheitsstufe, Auflage und die aufgezeichnete Preishistorie dieses VeVe-Stücks, mit dem für Mitglieder verfolgten Bodenpreis auf {brand}.",
   "desc.method": "Woher VeVe Price seine Bodenpreise nimmt: was ein Bodenpreis bedeutet, was wir aus den Ranglisten heraushalten, warum die beiden Märkte nie vermischt werden und wann die Zahlen gemessen wurden.",
-  "desc.movers": "Die groessten Veraenderungen des Bodenpreises in 7 Tagen unter {n} verfolgten VeVe-Sammelobjekten, taeglich aktualisiert.",
+  "desc.movers": "Die groessten Veraenderungen des Bodenpreises in 7 Tagen unter {n} verfolgten VeVe-Sammelobjekten, regelmäßig aktualisiert.",
   "fav.add": "Zu Favoriten hinzufügen",
   "fav.desc": "Die Stücke, die Sie beiseitegelegt haben.",
   "fav.empty": "Noch keine Favoriten. Das Herz auf einer Seite fügt es hier hinzu.",

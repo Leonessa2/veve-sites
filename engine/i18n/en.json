@@ -144,7 +144,7 @@
   "desc.itemShort": "{name}{series}: rarity, mintage and floor price tracking on {brand}.",
   "desc.itemPlus": "{name}{series}: the rarity tier, the mint size and the recorded price history of this VeVe piece, with its floor price tracked for members on {brand}.",
   "desc.method": "Where VeVe Price gets its floor prices: what a floor means, what we leave out of the rankings, why the two markets are never merged, and when the figures were last measured.",
-  "desc.movers": "The biggest 7-day floor price moves across {n} tracked VeVe collectibles, updated every day.",
+  "desc.movers": "The biggest 7-day floor price moves across {n} tracked VeVe collectibles, updated regularly.",
   "fav.add": "Add to favourites",
   "fav.desc": "The pieces you set aside.",
   "fav.empty": "No favourites yet. The heart on a page adds it here.",

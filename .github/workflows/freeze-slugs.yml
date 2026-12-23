@@ -18,7 +18,10 @@ name: Geler les adresses des fiches
 
 on:
   schedule:
-    - cron: '23 6 * * 0'
+    # 💤 23/12/2026 — 18:23 et non plus 06:23 : la reconstruction hebdomadaire
+    #    part le dimanche matin et gele deja. Passer AVANT elle ferait deux
+    #    constructions ; passer apres, le filet n'a en general rien a committer.
+    - cron: '23 18 * * 0'
   workflow_dispatch:
     inputs:
       site:

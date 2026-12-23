@@ -175,6 +175,11 @@ const quotidien = readFileSync(join(RACINE, '.github', 'workflows', 'rebuild-dai
 verifie('la reconstruction quotidienne gele', quotidien.includes('lastmod-prix.mjs --site veveprice --geler'));
 verifie('la table part dans le commit du jour', quotidien.includes('git add sites/veveprice/slugs.json'));
 verifie('un gel refuse alerte', quotidien.includes("'^\\[gel\\] REFUSE'"));
+// 💤 23/12/2026 — la veille : une construction par passage, et la bonne.
+const commits = quotidien.split('\n').filter((l) => /^\s*git commit -m /.test(l));
+const [duJour, indexnow] = [commits.find((l) => l.includes('${quoi}')) || '', commits.find((l) => l.includes('IndexNow')) || ''];
+verifie('le commit du jour commande la construction (pas de mention « skip »)', duJour && !/\[skip c[id]\]/i.test(duJour), duJour);
+verifie('le commit IndexNow n\'en commande pas une seconde ([skip cd])', indexnow.includes('[skip cd]'), indexnow);
 const freeze = readFileSync(join(RACINE, 'engine', 'tools', 'freeze-slugs.mjs'), 'utf8');
 verifie('freeze-slugs choisit les nouvelles fiches (VEVE_GEL=1)', freeze.includes("process.env.VEVE_GEL = '1'"));
 const astro = readFileSync(join(RACINE, 'astro.config.mjs'), 'utf8');
