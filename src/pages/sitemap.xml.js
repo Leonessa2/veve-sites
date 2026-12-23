@@ -116,7 +116,7 @@ export async function GET() {
     // `src/pages/`. Un sitemap qui declare une page absente n'est pas une
     // coquette : Search Console le compte comme une ERREUR d'exploration, et
     // c'est le genre d'erreur qui fait baisser la confiance accordee au
-    // sitemap ENTIER. ⛔ Les 4 URL /market/ restent dans indexnow_veveprice.json
+    // sitemap ENTIER. ⛔ Les 4 URL /market/ restent dans l'etat IndexNow (branche `etat-indexnow`)
     // et c'est VOULU : ce fichier est un JOURNAL de ce qu'on a deja soumis,
     // pas une liste de ce qui existe. Le reecrire effacerait la trace.
     for (const p of ['/collections/']) paths.push({ p, langs: langsSite });

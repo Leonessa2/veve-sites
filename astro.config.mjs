@@ -93,7 +93,7 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [figuresMarkdown] }) },
   // ⛔⛔ `/movers/` DEVIENT `/market/` — ET NE DOIT PAS DEVENIR UN 404.
   // Les 4 adresses etaient PUBLIEES, indexees, et soumises a IndexNow (elles
-  // sont dans `engine/data/indexnow_veveprice.json`). Les supprimer sans rien
+  // sont dans l'etat IndexNow, branche `etat-indexnow`). Les supprimer sans rien
   // laisser, c'est perdre leur referencement ET casser tout lien entrant.
   // ⭐ Une redirection 301 TRANSMET l'autorite de l'ancienne adresse a la
   // nouvelle. C'est la seule facon de renommer une page sans repartir de zero.
