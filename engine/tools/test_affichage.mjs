@@ -259,7 +259,7 @@ if (!existsSync(dossierClient)) {
   //    resserrer sans y penser.
   const avenirSrc = lire('src/components/AVenir.astro').replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
   verifie('`AVenir.astro` émet le visuel dès que le drop en a un',
-    /\{d\.image && <img class="avenir__v" src=\{d\.image\}/.test(avenirSrc));
+    /\{d\.image && <img class="avenir__v" src=\{visuel\.src\}/.test(avenirSrc));
   const rayonSrc = lire('engine/lib/dataset.mjs');
   verifie('…et un drop groupé garde la première image de ses pièces',
     /if \(!g\.image && r\.image\) g\.image = r\.image;/.test(rayonSrc));

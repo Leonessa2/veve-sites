@@ -37,7 +37,7 @@
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { sourcesImage, grandeImage, imageFiche, imageCarte, ONERROR_REPLI } from '../lib/image_cdn.mjs';
+import { sourcesImage, grandeImage, imageFiche, imageCarte, imageDecor, ONERROR_DECOR, ONERROR_REPLI } from '../lib/image_cdn.mjs';
 
 const R = new URL('../..', import.meta.url).pathname;
 let echecs = 0;
@@ -414,6 +414,18 @@ dire(imageCarte(col).src !== col.replace('.webpFull.webp', '.thumbnail.jpeg'),
       ? `les ${socles.length} <img> du socle partagent une seule expression de src (${srcs[0]})`
       : `🔴 le fond et l'image nette ne partagent plus la même source (${srcs.join(' · ')})`
         + ' — deux requêtes au lieu d\'une, sans que le rendu change.');
+}
+
+// ═══ §9 — le décor de l'accueil : la vignette sur mobile SEULEMENT ═══
+dire(imageDecor(cmc).mobile?.endsWith('.thumbnail.jpeg') && imageDecor(cmc).src.endsWith('.webpFull.webp') && imageDecor(cmc).repli === cmc,
+  'décor : un comic prend la vignette sur mobile, le webp ailleurs, l\'original en repli');
+dire(imageDecor(cmw).src === cmw && imageDecor(col).mobile === null,
+  'décor : une grande déjà en webp reste ; un collectible n\'a pas de vignette');
+dire(ONERROR_DECOR.indexOf('source') < ONERROR_DECOR.indexOf('repli') && ONERROR_DECOR.endsWith("remove()"),
+  'décor : le repli retire la source, puis prend l\'original, puis la boîte');
+{
+  const av = nuJs(readFileSync(join(R, 'src/components/AVenir.astro'), 'utf8'));
+  dire(/alt=\{titre\.complet\}/.test(av), 'à venir : l\'alt est le NOM, pas l\'objet (« [object Object] »)');
 }
 
 console.log(echecs === 0
