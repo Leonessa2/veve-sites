@@ -144,7 +144,7 @@
   "desc.itemShort": "{name}{series}: rareza, tirada y seguimiento del mínimo en {brand}.",
   "desc.itemPlus": "{name}{series}: el nivel de rareza, la tirada y el historial de precios registrado de esta pieza VeVe, con su precio mínimo seguido para los miembros en {brand}.",
   "desc.method": "De dónde saca VeVe Price sus precios mínimos: qué significa un mínimo, qué dejamos fuera de las clasificaciones, por qué los dos mercados nunca se mezclan y cuándo se midieron las cifras.",
-  "desc.movers": "Las mayores variaciones del precio minimo en 7 dias entre {n} coleccionables VeVe seguidos, actualizadas cada dia.",
+  "desc.movers": "Las mayores variaciones del precio minimo en 7 dias entre {n} coleccionables VeVe seguidos, actualizadas con regularidad.",
   "fav.add": "Añadir a favoritos",
   "fav.desc": "Las piezas que has guardado.",
   "fav.empty": "Aún no hay favoritos. El corazón en una ficha lo añade aquí.",

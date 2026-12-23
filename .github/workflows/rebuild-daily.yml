@@ -1,6 +1,21 @@
 # ⚠️ DEPOT : Leonessa2/veve-sites  ·  CHEMIN : .github/workflows/rebuild-daily.yml
 #
-# Reconstruction quotidienne de VEVEPRICE.
+# Reconstruction de VEVEPRICE. Le nom est reste « quotidienne » ; le rythme, non.
+#
+# ==========================================================================
+# 💤 23/12/2026 — VEVEPRICE EST EN VEILLE : UNE RECONSTRUCTION PAR SEMAINE
+# ==========================================================================
+# Le site reste en ligne ; seul le rythme des constructions change. Mesure des
+# 21-23/12 : deux constructions par jour, ~17 min chacune, a ~50 % de
+# processeur (20 % au repos), pour un site encore inconnu du public.
+# Le rythme est lu par la porte, dans la VARIABLE DE DEPOT `VEVEPRICE_RYTHME`
+# (Settings -> Secrets and variables -> Actions -> Variables) :
+#     absente ou `hebdo` ... le dimanche (heure UTC) seulement
+#     `quotidien` .......... chaque jour, comme avant le 23/12
+#     `arret` .............. plus aucune reconstruction automatique
+# Un lancement manuel (« Run workflow ») passe toujours, quel que soit le rythme.
+# ⛔ Ne pas DESACTIVER ce workflow pour l'arreter : la sentinelle de
+#    scrapeur-veve y verrait une tache morte. `arret` dit la meme chose sans bruit.
 #
 # ==========================================================================
 # ⭐⭐ CE QUI A CHANGE LE 29/07/2026, ET POURQUOI C'ETAIT GRAVE
@@ -83,12 +98,27 @@ jobs:
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
+          RYTHME: ${{ vars.VEVEPRICE_RYTHME || 'hebdo' }}
         run: |
           set -u
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "Lancement manuel — la porte ne s'applique pas."
             echo "continuer=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # 💤 Le rythme d'abord (voir l'en-tete). Une valeur inconnue vaut `hebdo` :
+          #    une faute de frappe ne doit ni figer le site, ni relancer le quotidien.
+          case "$RYTHME" in
+            quotidien) ;;
+            arret)
+              echo "Rythme « arret » — aucune reconstruction automatique."
+              echo "continuer=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            *)
+              [ "$RYTHME" = "hebdo" ] || echo "::warning::VEVEPRICE_RYTHME = « $RYTHME » inconnu — lu comme « hebdo »."
+              if [ "$(date -u +%u)" != "7" ]; then
+                echo "Rythme « hebdo » — on ne reconstruit que le dimanche (UTC)."
+                echo "continuer=false" >> "$GITHUB_OUTPUT"; exit 0
+              fi ;;
+          esac
           jour=$(date -u +%F)
           n=$(gh run list -R "$GITHUB_REPOSITORY" \
                 --workflow=rebuild-daily.yml --status=success \
@@ -476,7 +506,13 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add engine/data/indexnow_veveprice.json || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(veveprice): etat IndexNow $(date -u +%F)"
+            # 🔴 `[skip cd]` : sans lui, ce commit commandait une SECONDE
+            #    construction complete, pour un fichier qu'aucune page ne lit
+            #    (mesure des 21, 22 et 23/12). Coolify saute un envoi dont TOUS
+            #    les commits portent la mention.
+            # ⛔ JAMAIS sur le commit des dates, plus haut : c'est lui qui
+            #    commande la construction.
+            git commit -m "chore(veveprice): etat IndexNow $(date -u +%F) [skip cd]"
             git pull --rebase --autostash && git push
           fi
 

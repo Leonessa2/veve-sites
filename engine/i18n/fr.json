@@ -144,7 +144,7 @@
   "desc.itemShort": "{name}{series} : rareté, tirage et suivi du plancher sur {brand}.",
   "desc.itemPlus": "{name}{series} : le palier de rareté, le tirage et l'historique de prix relevé pour cette pièce VeVe, avec son prix plancher suivi pour les membres sur {brand}.",
   "desc.method": "D'où VeVe Price tire ses prix planchers : ce qu'un plancher veut dire, ce qu'on écarte des classements, pourquoi les deux marchés ne sont jamais fondus, et quand les chiffres ont été mesurés.",
-  "desc.movers": "Les plus fortes variations de prix plancher sur 7 jours parmi {n} collectibles VeVe suivis, mises a jour chaque jour.",
+  "desc.movers": "Les plus fortes variations de prix plancher sur 7 jours parmi {n} collectibles VeVe suivis, mises à jour régulièrement.",
   "fav.add": "Ajouter aux favoris",
   "fav.desc": "Les pièces que vous avez mises de côté.",
   "fav.empty": "Aucun favori pour l’instant. Le cœur sur une fiche l’ajoute ici.",
